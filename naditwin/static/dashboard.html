@@ -258,6 +258,7 @@
       </span>
 
       <span>Simulation clock: <b id="simClock">–</b></span>
+      <span>Discharge updated: <b id="qUpdated">–</b></span>
       <span id="liveNote" style="color:var(--muted)">auto-refreshing every 1 min</span>
 
       <div class="stepper">
@@ -322,13 +323,14 @@
   </div>
 
   <div class="card full">
-    <h2>Hydrograph (discharge + river stage + rainfall) at <span id="hydroPointLbl">–</span></h2>
+    <h2>Hydrograph (discharge + river stage + rainfall) — <span id="hydroPointLbl">–</span></h2>
     <div class="row" style="gap:10px;margin-bottom:6px">
       <div class="river-sel"><label>Window</label>
         <select id="hydroWin" onchange="drawHydro()">
-          <option value="72">past 72 h + 72 h forecast</option>
-          <option value="168">past 7 days + 72 h forecast</option>
-          <option value="720">past 30 days + 72 h forecast</option>
+          <option value="24" data-fh="24" selected>past 1 day + 24 h forecast</option>
+          <option value="72" data-agg="daily">past 72 h + 72 h forecast</option>
+          <option value="168" data-agg="daily">past 7 days + 72 h forecast</option>
+          <option value="720" data-agg="daily">past 30 days + 72 h forecast</option>
           <option value="2160">past 90 days + 72 h forecast</option>
           <option value="8760">past 1 year + 72 h forecast</option>
           <option value="all" id="hydroAllOpt">all history since 1 Jan 2021 + 72 h forecast</option>
@@ -657,7 +659,7 @@ function _populateHistPickers(){
     for(let y=y0;y<=y1;y++) html+=`<option value="y${y}">Year ${y}${y===y1?" (1 Jan – today + 72 h forecast)":""}</option>`;
     $("hydroYears").innerHTML=html;
     if(sel) $("hydroWin").value=sel;
-    if(!$("hydroWin").value) $("hydroWin").value="72";
+    if(!$("hydroWin").value) $("hydroWin").value="24";
   }
   if($("hydroAllOpt")&&META.epoch_date){
     const d=new Date(META.epoch_date+"T00:00:00Z");
@@ -769,12 +771,19 @@ function _renderRiverTabs(){
     `<span class="rn">${_esc(r.name)}</span>`+
     `<span class="rc">${_esc(r.city||(r.uploaded?"uploaded KML":""))}</span>`+
     `<span class="rs">${r.reach_km} km · ${r.n_stations} chainages${r.n_locations?` · ${r.n_locations} locations`:""}${r.has_depth?" · depth":""}</span></button>`).join("");
+  tabs.innerHTML+=_streamsTab();
   if(cards) cards.innerHTML=RIVERS.map((r,i)=>
     `<div class="rcard" onclick="pickRiver(RIVERS[${i}].name)">`+
     `<b>${_esc(r.name)}</b><div class="rc">${_esc(r.city||"uploaded KML")}${r.source_folder?` · ${_esc(r.source_folder)}`:""}</div>`+
     `<div class="chips"><span>${r.reach_km} km</span><span>${r.n_stations} chainage points</span>`+
     `${r.n_locations?`<span>${r.n_locations} locations</span>`:""}${r.has_depth?`<span>depth ${_esc(r.survey_date||"KML")}</span>`:""}`+
     `<span>${r.mode==="live"?"LIVE feed":"no live feed"}</span></div></div>`).join("");
+}
+// "Mithi River Streams" — separate module (streams.html): the Mithi's joining streams, discharge every 10 m
+function _streamsTab(){
+  return `<button class="rtab" onclick="location.href='/streams'" title="Joining streams of the Mithi river (KML in Digital _twin_kml/Mith_river_streams) — discharge every 10 m">`+
+    `<span class="rn">Mithi River Streams</span><span class="rc">Mumbai, Maharashtra · joining streams</span>`+
+    `<span class="rs">stream-wise discharge · 10 m chainage</span></button>`;
 }
 function _markActiveTab(){
   document.querySelectorAll("#riverTabs .rtab").forEach(b=>{
@@ -1173,15 +1182,22 @@ async function drawHydro(){
   const rp2=riverParam(true)+atParam();
   if(typeof Chart==="undefined")return;
   const idx=_segIdx();
-  const cell=_segmentCell(idx);
-  $("hydroPointLbl").textContent=(idx<0&&CRIT_ALL?`All locations · weakest stretch ${CRIT_ALL.name}, chainage ${CRIT_ALL.label}`:_segmentLabel(idx));
-  const win=$("hydroWin")?$("hydroWin").value:"72";
+  const [i0,i1]=_segmentCellRange(idx);
+  const sel=$("hydroWin"), win=sel?sel.value:"24";
+  const opt=sel&&sel.selectedOptions?sel.selectedOptions[0]:null;
+  const fh=(opt&&opt.dataset.fh)?+opt.dataset.fh:72;
+  const agg=(opt&&opt.dataset.agg)?"&agg="+opt.dataset.agg+tzParam():"";
   const isYear=/^y\d{4}$/.test(win);
-  const h=await j("/api/hydrograph?cell="+cell+(isYear?"&year="+win.slice(1):"&hours="+win)+rp2);
+  const h=await j("/api/hydrograph?i0="+i0+"&i1="+i1+"&fh="+fh+agg+(isYear?"&year="+win.slice(1):"&hours="+win)+rp2);
+  if(h.mode!=="average"){
+    _serverWarn("The NadiTwin server running on this port is an OLD copy: it ignores the selected area and shows one station only, so the hydrograph is NOT the area average. Close the old server window (or end python.exe in Task Manager), then run  python run.py  again and press Ctrl+F5.");
+  }
+  $("hydroPointLbl").textContent=`${_segmentLabel(idx)} (chainage ${h.from_label} – ${h.to_label}, ${h.n_chainages} chainages)`;
   const nO=h.observed.length, nF=h.forecast.median.length;
   const long=(h.hours<=24*10);
   const yr=!isYear&&h.hours>24*60;      // a single calendar year doesn't need the year on every label
-  const labels=h.times.map(t=>_fmtT(t,long,yr)).concat(h.forecast.times.map(t=>_fmtT(t,true)));
+  const dayLbl=t=>{const [Y,M,D]=t.split("-").map(Number);return new Date(Y,M-1,D).toLocaleDateString("en-GB",{day:"numeric",month:"short"});};
+  const labels=h.times.map(t=>h.agg==="daily"?dayLbl(t):_fmtT(t,long,yr)).concat(h.forecast.times.map(t=>_fmtT(t,true)));
   const padO=Array(nO).fill(null), padF=Array(nF).fill(null);
   const L=h.levels, n=labels.length;
   const flat=v=>Array(n).fill(v);
@@ -1200,15 +1216,21 @@ async function drawHydro(){
     {label:"Discharge forecast median (m³/s)",data:padO.concat(h.forecast.q_median),borderColor:"#00897b",borderDash:[6,3],borderWidth:1.5,pointRadius:0,fill:false,yAxisID:"y2"},
     {type:"bar",label:"Rain (mm)",data:rainO.concat(rainF),backgroundColor:"rgba(100,181,246,.7)",yAxisID:"y3",barPercentage:1,categoryPercentage:1},
   ];
+  const unit=ctx=>ctx.dataset.yAxisID==="y2"?"":(ctx.dataset.yAxisID==="y3"?" mm":" m");
   const cfg={type:"line",data:{labels,datasets:ds},
-    options:{animation:false,interaction:{mode:"index",intersect:false},plugins:{legend:{display:false}},
+    options:{animation:false,interaction:{mode:"index",intersect:false},
+      plugins:{legend:{display:false},tooltip:{filter:it=>it.parsed.y!=null,
+        callbacks:{label:ctx=>`${ctx.dataset.label}: ${(+ctx.parsed.y).toFixed(2)}${unit(ctx)}`}}},
       scales:{x:{title:{display:true,text:isYear?(nF?`Local time — ${h.year} (observed → | → forecast)`:`Local time — ${h.year} (1 Jan – 31 Dec)`):"Local time (observed → | → forecast)"},ticks:{maxTicksLimit:12,autoSkip:true}},
-              y:{title:{display:true,text:"River stage ("+(h.datum||"m")+")"}},
-              y2:{position:"right",grid:{drawOnChartArea:false},title:{display:true,text:"Discharge (m³/s)"},beginAtZero:true},
-              y3:{position:"right",reverse:true,min:0,max:rmax*3,grid:{drawOnChartArea:false},title:{display:true,text:"Rain (mm)"}}}}};
+              y:{title:{display:true,text:"river stage ("+(h.datum||"m")+")"}},
+              y2:{position:"right",grid:{drawOnChartArea:false},title:{display:true,text:"discharge (m³/s)"},beginAtZero:true},
+              y3:{position:"right",reverse:true,min:0,max:rmax*3,grid:{drawOnChartArea:false},title:{display:true,text:"rain (mm)"}}}}};
   if(hydroChart){hydroChart.destroy();hydroChart=null;}
   hydroChart=new Chart($("hydro"),cfg);
-  $("hydroInfo").textContent=`most vulnerable station of this ${_hasLoc()?"stretch":"km"}: chainage ${h.chainage_km.toFixed(2)} km · ${h.step_h>1?("each point = peak of "+h.step_h+" h · "):""}danger level ${L.danger} m is reached at Q ≈ ${h.q_danger??"—"} m³/s · bank crest ${L.crest} m`;
+  $("hydroInfo").textContent=`average of ${h.n_chainages} chainages (${h.from_label} – ${h.to_label})`
+    +(h.n_used<h.n_chainages?` · long window: ${h.n_used} evenly spaced chainages used`:"")
+    +` · ${h.step_h>1&&h.agg!=="daily"?("each point = peak of "+h.step_h+" h · "):""}`
+    +`forecast ${h.fc_hours} h · danger level varies ${L.min_danger}–${L.max_danger} m along the stretch`;
   const ys=h.year_summary, box=$("hydroYear");
   if(ys&&box){
     const pd=new Date(ys.peak_at), A=ys.hours_above||{};
@@ -1217,11 +1239,11 @@ async function drawHydro(){
       [`Peak discharge ${ys.year}`,`${ys.peak_q_m3s} m³/s`],
       ["Peak on",pd.toLocaleString(undefined,{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})],
       ["Peak river stage",`${ys.peak_stage} ${h.datum||"m"}`],
-      ["Rain in the year",ys.rain_total_mm!=null?`${ys.rain_total_mm} mm`:"–"],
-      ["Above watch level",hrs(A.watch||0)],["Above warning level",hrs(A.warning||0)],["Above danger level",hrs(A.danger||0)],
+      ["rain in the year",ys.rain_total_mm!=null?`${ys.rain_total_mm} mm`:"–"],
+      ["above watch level",hrs(A.watch||0)],["above warning level",hrs(A.warning||0)],["above danger level",hrs(A.danger||0)],
     ];
     box.innerHTML=tiles.map(([a,b])=>`<div class="stat">${a}<b>${b}</b></div>`).join("")+
-      `<div class="note" style="align-self:center">${ys.complete?"whole year":"1 Jan → now"} at this station · rain = this km's rain</div>`;
+      `<div class="note" style="align-self:center">${ys.complete?"whole year":"1 Jan → now"} · average of all chainages of this stretch</div>`;
     box.style.display="";
   }else if(box){ box.style.display="none"; box.innerHTML=""; }
 }
@@ -1327,6 +1349,14 @@ async function drawLive(){
   try{ lv=await j("/api/live"+rp); }catch(e){ return; }
   const st=lv.status||{};
   const src=st.sources||{};
+  const _qu=$("qUpdated");
+  if(_qu){
+    const o={day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"};
+    const at=lv.at?new Date(lv.at):null; if(at) at.setUTCMinutes(0,0,0);
+    _qu.textContent=st.mode==="live"
+      ? (at?at.toLocaleString("en-GB",o):"–")+(typeof MODE!=="undefined"&&MODE!=="live"?" (historic)":"")+(st.fetched_at?" · latest data "+new Date(st.fetched_at).toLocaleString("en-GB",o):"")
+      : (st.mode==="synthetic"?"unavailable — no live feed":(at?at.toLocaleString("en-GB",o)+" (historic)":"–"));
+  }
   $("liveSrcLbl").textContent=st.mode==="live"
     ? "— updated "+(st.fetched_at||"")+" UTC · rain: forecast "+(src.forecast||"?")+" / archive "+(src.archive||"?")+" · GloFAS: "+(src.glofas||"?")+" · ensemble: "+(src.glofas_ensemble||"?")+(st.note?" · "+st.note:"")
     : "— "+(st.note||"no live feed");
