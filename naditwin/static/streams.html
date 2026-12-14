@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RIVER EYE — Mithi River Streams</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root{--ink:#1a2733;--muted:#5f6b76;--navy:#0b3556;--q:#00897b;--fc:#7e57c2;--rain:rgba(100,181,246,.75)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',system-ui,Arial,sans-serif;background:#f4f6f8;color:var(--ink)}
+  header{background:var(--navy);color:#fff;padding:14px 22px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  header h1{margin:0;font-size:22px;letter-spacing:.5px}
+  header .sub{opacity:.8;font-size:13px}
+  header a{margin-left:auto;color:#fff;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.5);border-radius:6px;padding:5px 12px}
+  header a:hover{background:rgba(255,255,255,.12)}
+  .wrap{max-width:1240px;margin:0 auto;padding:16px 22px;display:flex;flex-direction:column;gap:14px}
+  .card{background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:14px 16px}
+  .card h2{margin:0 0 10px;font-size:15px;color:var(--navy)}
+  .sbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:8px}
+  .sbtn{border:1.5px solid #c7d0d9;border-radius:8px;background:#f6f9fc;padding:8px 10px;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+  .sbtn:hover{border-color:var(--navy)}
+  .sbtn b{display:block;font-size:13.5px;color:var(--navy)}
+  .sbtn span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .sbtn.on{background:var(--navy);border-color:var(--navy)}
+  .sbtn.on b,.sbtn.on span{color:#fff}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .chip{border:1.5px solid #c7d0d9;border-radius:16px;background:#fff;padding:4px 12px;font-size:12.5px;cursor:pointer;color:var(--navy)}
+  .chip.on{background:#e3f2fd;border-color:#1565c0;font-weight:600}
+  .upd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+  .upd b{color:var(--navy)}
+  .clock{background:#eef3f8;border-radius:6px;padding:3px 10px;color:var(--ink)}
+  .kpi b.un{font-size:14px;color:#b71c1c}
+  .badge{display:inline-block;border-radius:10px;padding:2px 10px;font-size:12px;font-weight:700}
+  .b-mod{background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9}
+  .b-none{background:#f0f4f8;color:#5f6b76;border:1px solid #c7d0d9}
+  .b-un{background:#fdecea;color:#b71c1c;border:1px solid #ef9a9a}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:12px}
+  .kpi{background:#eef3f8;border-radius:8px;padding:9px 12px;font-size:12px;color:var(--muted)}
+  .kpi b{display:block;font-size:19px;color:var(--navy);margin-top:2px}
+  .kpi small{display:block;font-size:11px;margin-top:2px}
+  .secs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .sec{border-left:4px solid #90a4ae;background:#f6f9fc;border-radius:6px;padding:6px 10px;font-size:12px;color:var(--muted)}
+  .sec b{color:var(--ink)}
+  .sec{cursor:pointer;border:1.5px solid transparent}
+  .sec:hover{border-color:#90a4ae}
+  .sec.on{background:#e3f2fd;border-color:#1565c0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  canvas{max-height:300px}
+  #map{height:460px;border-radius:8px}
+  .leaflet-tooltip.slabel{background:rgba(11,53,86,.85);color:#fff;border:0;font-size:11px;font-weight:600;padding:2px 6px;box-shadow:none}
+  .leaflet-tooltip.slabel:before{display:none}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+  select{padding:5px 9px;border-radius:6px;border:1.5px solid var(--navy);font-size:13px;color:var(--navy);font-weight:600}
+  .note{font-size:11.5px;color:var(--muted);margin-top:6px}
+  .legend{font-size:12px;color:var(--muted);margin-top:4px}
+  .legend span{display:inline-block;margin-right:14px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  button.dl{background:var(--navy);color:#fff;border:0;border-radius:6px;padding:6px 12px;font-size:12.5px;cursor:pointer}
+  details summary{cursor:pointer;color:var(--navy);font-weight:600;font-size:13px}
+  pre.method{white-space:pre-wrap;font-size:11.5px;background:#f6f8fa;border-radius:6px;padding:10px;color:#37474f}
+  #err{display:none;background:#fdecea;color:#b71c1c;border-bottom:2px solid #c62828;padding:10px 22px;font-size:13px;font-weight:600}
+  @media (max-width:900px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>RIVER EYE</h1>
+  <div class="sub">Mithi River Streams · discharge every 10 m</div>
+  <a href="/">← River twins</a>
+</header>
+<div id="err"></div>
+
+<div class="wrap">
+  <div class="card">
+    <h2>Select a stream</h2>
+    <div class="sbtns" id="sbtns"></div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="card">
+    <div class="upd" id="upd"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="secs" id="secs"></div>
+  </div>
+
+  <div class="card">
+    <h2>Satellite map — all streams <span style="font-weight:400;color:var(--muted);font-size:12px">(click a stream to select it; dots on the selected stream = discharge now every 10 m)</span></h2>
+    <div id="map"></div>
+    <div class="legend" id="mapLeg"></div>
+  </div>
+
+  <div class="card">
+    <h2>Discharge along the chainage (m³/s) — now and forecast <span style="font-weight:400;color:var(--muted);font-size:12px">(click a chainage to show it on the map)</span></h2>
+    <canvas id="cch"></canvas>
+    <div class="legend" id="chLeg"></div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Discharge (m³/s) — <span id="hydTitle">past 72 h + 24 h forecast</span></h2>
+      <div class="row" style="gap:8px">
+        <select id="hydWin" onchange="drawHydro()">
+          <option value="24" data-fh="24">past 1 day + 24 h forecast</option>
+          <option value="72" data-fh="24" selected>past 72 h + 24 h forecast</option>
+          <option value="168" data-fh="72" data-agg="daily">past 7 days + 72 h forecast</option>
+          <option value="720" data-fh="72" data-agg="daily">past 30 days + 72 h forecast</option>
+          <option value="2160" data-fh="72" data-agg="daily">past 90 days + 72 h forecast</option>
+          <option value="8760" data-fh="72" data-agg="daily">past 1 year + 72 h forecast</option>
+          <option value="all" data-fh="72" data-agg="daily" id="hydAll">all history + 72 h forecast</option>
+          <optgroup label="Year (1 Jan – 31 Dec)" id="hydYears"></optgroup>
+        </select>
+        <button class="dl" onclick="downloadCsv()">Download 10 m discharge (CSV)</button>
+      </div>
+    </div>
+    <canvas id="chyd"></canvas>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--q)"></span><span id="legLive">Live discharge (solid line, filled dots)</span></span>
+      <span><span class="dot" style="background:#fff;border:2px solid var(--fc);width:9px;height:9px;border-radius:50%"></span><span id="legFc">Forecast discharge (dashed line, open dots)</span></span>
+      <span><span class="dot" style="background:var(--rain)"></span>Rainfall (bars from top)</span>
+    </div>
+    <div class="note" id="hydNote"></div>
+  </div>
+
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SEC_COL=["#00897b","#e07a10","#8e44ad","#1f77b4","#c2185b"];
+const STREAM_COL=["#00e5ff","#ffd600","#76ff03","#ff4081","#ffab40","#e040fb","#40c4ff","#69f0ae","#ff6e40","#eeff41","#b388ff"];
+let chCh=null, pin=null;
+let DATA=null, CUR=0, SEC="all", PROF=null, chHyd=null, LAST_LOAD=null, map=null, sLayers={}, dotLayer=null, halo=null;
+
+function err(m){ const e=$("err"); e.textContent=m||""; e.style.display=m?"":"none"; }
+async function j(u){ const r=await fetch(u); const d=await r.json(); if(!r.ok||d.error) throw new Error(d.error||r.status); return d; }
+const fq=v=>v==null?"–":(+v>=10?(+v).toFixed(2):(+v).toFixed(3));
+const fmm=v=>v==null?"–":(+v).toFixed(1);
+const km=m=>(m/1000).toFixed(3)+" km";
+const tz=()=>"&tz="+(-new Date().getTimezoneOffset());
+const tLocal=(iso,o)=>new Date(iso).toLocaleString("en-GB",o||{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const secParam=()=>"&section="+SEC;
+
+async function init(){
+  try{ DATA=await j("/api/streams"); }catch(e){ err("Could not load the streams: "+e.message); return; }
+  if(!DATA.streams.length){ err("No streams found: "+(DATA.error||"no KML in Digital _twin_kml/Mith_river_streams")); return; }
+  initMap();
+  $("sbtns").innerHTML=DATA.streams.map(s=>{
+    const sub=s.n_branches
+      ? `${km(s.length_m)} + ${s.n_branches} branch${s.n_branches>1?"es":""} = ${km(s.total_length_m)} · ${s.n_chainages} chainages`
+      : `${km(s.length_m)} · ${s.n_chainages} chainages`;
+    return `<button class="sbtn" id="sb${s.idx}" onclick="pick(${s.idx})"><b>${s.name}</b><span>${sub}</span></button>`;
+  }).join("");
+  const q=new URLSearchParams(location.search);
+  pick(+(q.get("stream")||0)||0);
+  setInterval(()=>loadAll(true), 60*1000);     // live: refresh every 1 min (same as the river twins)
+  setInterval(tickClock,1000);
+}
+
+function pick(i){
+  CUR=i; SEC="all";
+  document.querySelectorAll(".sbtn").forEach(b=>b.classList.toggle("on",b.id==="sb"+i));
+  try{ history.replaceState(null,"","/streams?stream="+i); }catch(_){}
+  drawChips(); loadAll(false);
+}
+function pickSec(v){ SEC=v; drawChips(); loadAll(false); }
+function tickClock(){ const e=$("clock"); if(e) e.textContent=new Date().toLocaleString()+" (live)"; }
+
+function drawChips(){
+  const s=DATA.streams[CUR];
+  if(s.n_sections<2){ $("chips").innerHTML=""; return; }
+  const c=[`<span class="chip ${SEC==="all"?"on":""}" onclick="pickSec('all')">All sections — average (${s.n_chainages} chainages)</span>`]
+    .concat(s.sections.map(x=>`<span class="chip ${String(SEC)===String(x.j)?"on":""}" onclick="pickSec(${x.j})">${x.name} · ${km(x.length_m)} · ${x.n_chainages} ch</span>`));
+  $("chips").innerHTML=c.join("");
+}
+
+async function loadAll(isRefresh){
+  try{
+    const [L,P]=await Promise.all([j(`/api/streams/live?stream=${CUR}${secParam()}`), j(`/api/streams/profile?stream=${CUR}`)]);
+    PROF=P; LAST_LOAD=new Date(); err("");
+    drawLive(L); drawMapSel(P, !isRefresh); drawChainage(P); drawHydro(); tickClock();
+  }catch(e){ err("Loading the stream failed: "+e.message); }
+}
+
+function drawLive(L){
+  const s=DATA.streams[CUR], st=L.status||{};
+  const secName=L.section==="all"?(s.n_sections>1?`all ${s.n_sections} sections (main line + ${s.n_branches} branch${s.n_branches>1?"es":""})`:"main line"):s.sections[+L.section].name;
+  const dt=L.data_type||"";
+  const badge=dt.startsWith("UNAVAILABLE")?`<span class="badge b-un">Discharge: UNAVAILABLE (no rain data)</span>`:`<span class="badge b-mod">${dt}</span>`;
+  $("upd").innerHTML=`<span>Live clock: <b class="clock" id="clock"></b></span>`;
+  const U=`<b class="un">Unavailable — no rain data</b>`;
+  const qv=v=>v==null?U:`<b>${fq(v)} m³/s</b>`;
+  const M=L.minmax_now;
+  const where=x=>`${s.name}${s.n_sections>1?" · "+x.section:""} · chainage ${x.chainage}`;
+  let mmVal, mmSub;
+  if(!M){ mmVal=`<b class="un">Restart the server to see this</b>`; mmSub="old server version running"; }
+  else if(M.status==="unavailable"||!M.min){ mmVal=U; mmSub=""; }
+  else { mmVal=`<b>${fq(M.min.q)} – ${fq(M.max.q)} m³/s</b>`; mmSub=`<span style="font-weight:700;color:var(--ink)">Min ${fq(M.min.q)} m³/s</span> at ${where(M.min)}<br><span style="font-weight:700;color:var(--ink)">Max ${fq(M.max.q)} m³/s</span> at ${where(M.max)}`; }
+  const k=[
+    [`Discharge now (average)`,qv(L.q_avg_now),``],
+    [`Discharge range`,(M&&M.min&&M.status!=="unavailable")?`<b>${fq(M.min.q)} – ${fq(M.max.q)} m³/s</b>`:(M?U:mmVal),``],
+    [`Forecast discharge (peak, next 24 h)`,qv(L.q_avg_peak24),"average of the selection"],
+    [`Rainfall now`,L.rain_now_mm==null?U:`<b>${fmm(L.rain_now_mm)} mm</b>`,"this hour"],
+    [`Temperature now`,L.temp_now_c==null?`<b class="un">Unavailable</b>`:`<b>${(+L.temp_now_c).toFixed(1)} °C</b>`,"air, Mithi area"],
+  ];
+  $("kpis").innerHTML=k.map(([a,b,c])=>`<div class="kpi">${a}${b}<small>${c}</small></div>`).join("")+
+    (M&&M.status==="partial"?`<div class="note" style="grid-column:1/-1">Min / max use ${M.values_used} of ${M.values_total} values — the rest have no rain data.</div>`:"");
+  $("secs").innerHTML=s.n_sections>1?L.sections.map(x=>{
+    const sx=s.sections[x.j];
+    const jn=sx.joins?` · joins ${sx.joins.section} at ${sx.joins.at_label}`:" · outfall to "+(s.joins&&s.joins!=="-"?s.joins:"Mithi");
+    const on=String(SEC)===String(x.j);
+    return `<div class="sec${on?" on":""}" onclick="pickSec(${on?"'all'":x.j})" title="${on?"show all sections":"show only "+x.name}" style="border-left-color:${SEC_COL[x.j%SEC_COL.length]}"><b>${x.name}</b> · ${km(x.length_m)} · ${x.n_chainages} ch${jn}<br>`+
+      `average <b>${fq(x.q_avg_now)}</b> m³/s · at its end <b>${fq(x.q_end_now)}</b> m³/s</div>`;
+  }).join(""):"";
+}
+
+function initMap(){
+  map=L.map("map");
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {maxZoom:19,attribution:"Imagery © Esri, Maxar, Earthstar Geographics"}).addTo(map);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+    {maxZoom:19,opacity:.9}).addTo(map);
+  const all=[];
+  DATA.streams.forEach((s,i)=>{
+    const g=L.layerGroup().addTo(map), lines=[];
+    s.parts.forEach((p,j)=>{ const ll=p.map(([x,y])=>[y,x]); all.push(...ll);
+      const pl=L.polyline(ll,{color:STREAM_COL[i%STREAM_COL.length],weight:j?2.5:3.5,opacity:.95})
+        .bindTooltip(`${s.name}${s.n_sections>1?" · "+s.sections[j].name:""} · ${km(s.sections[j].length_m)}`,{sticky:true})
+        .on("click",()=>{ if(s.idx===CUR&&s.n_sections>1) pickSec(String(SEC)===String(j)?"all":j); else pick(s.idx); }).addTo(g); lines.push(pl); });
+    const o=s.outlet;
+    L.circleMarker([o[1],o[0]],{radius:4,color:"#fff",fillColor:STREAM_COL[i%STREAM_COL.length],fillOpacity:1,weight:1.5}).addTo(g);
+    const mid=s.parts[0][Math.floor(s.parts[0].length/2)];
+    L.tooltip({permanent:true,direction:"center",className:"slabel"}).setLatLng([mid[1],mid[0]]).setContent(s.name.replace("Main stream (Mithi River)","Mithi")).addTo(g);
+    sLayers[s.idx]={g,lines};
+  });
+  map.fitBounds(L.latLngBounds(all),{padding:[20,20]});
+  $("mapLeg").innerHTML=DATA.streams.map((s,i)=>`<span><span class="dot" style="background:${STREAM_COL[i%STREAM_COL.length]}"></span>${s.name}</span>`).join("")+
+    `<span>· dots: <span class="dot" style="background:#ffffb2"></span>low → <span class="dot" style="background:#bd0026"></span>high discharge</span>`;
+}
+function qCol(t){ const c=[[255,255,178],[254,204,92],[253,141,60],[240,59,32],[189,0,38]]; t=Math.max(0,Math.min(1,t))*(c.length-1);
+  const i=Math.min(c.length-2,Math.floor(t)), f=t-i; return `rgb(${c[i].map((v,k)=>Math.round(v+(c[i+1][k]-v)*f)).join(",")})`; }
+function drawMapSel(P, zoom){
+  if(!map) return;
+  Object.entries(sLayers).forEach(([k,o])=>o.lines.forEach((l,j)=>{ const on=+k===CUR&&(SEC==="all"||String(SEC)===String(j));
+    l.setStyle({weight:on?7:(+k===CUR?4:2.5),opacity:+k===CUR?1:.6}); if(on) l.bringToFront(); }));
+  if(halo) map.removeLayer(halo);
+  halo=L.layerGroup().addTo(map);
+  DATA.streams[CUR].parts.forEach((p,j)=>{ if(SEC==="all"||String(SEC)===String(j))
+    L.polyline(p.map(([x,y])=>[y,x]),{color:"#fff",weight:12,opacity:.55,interactive:false}).addTo(halo); });
+  halo.eachLayer(l=>l.bringToBack());
+  if(dotLayer) map.removeLayer(dotLayer);
+  if(pin&&zoom){ map.removeLayer(pin); pin=null; }
+  dotLayer=L.layerGroup().addTo(map);
+  const s=DATA.streams[CUR];
+  const secs=P.sections.filter(x=>SEC==="all"||String(x.j)===String(SEC));
+  const qs=secs.flatMap(x=>x.rows.map(r=>r.q_now)).filter(v=>v!=null), qmin=Math.min(...qs), qmax=Math.max(...qs);
+  secs.forEach(x=>{ const pts=sectionPoints(s,x.j,x.rows);
+    x.rows.forEach((r,k)=>{ const t=qmax>qmin?(r.q_now-qmin)/(qmax-qmin):0;
+      L.circleMarker(pts[k],{radius:3.2,weight:0,fillColor:r.q_now==null?"#9e9e9e":qCol(t),fillOpacity:1})
+        .bindTooltip(`${s.name} · ${x.name} · ${r.label}<br>discharge now ${r.q_now==null?"unavailable":fq(r.q_now)+" m³/s"}`)
+        .on("click",()=>showChainage(x.j,r.label)).addTo(dotLayer); }); });
+  if(zoom) focusMap();
+}
+function focusMap(){
+  const s=DATA.streams[CUR], parts=s.parts.filter((p,j)=>SEC==="all"||String(SEC)===String(j));
+  const ll=[].concat(...parts.map(p=>p.map(([x,y])=>[y,x])));
+  if(ll.length) map.flyToBounds(L.latLngBounds(ll),{padding:[60,60],maxZoom:17,duration:.8});
+}
+function sectionPoints(s,j,rows){   // position of each 10 m station along the section's KML line
+  const line=s.parts[j], R=6371008.8, rad=Math.PI/180, cum=[0];
+  for(let i=1;i<line.length;i++){ const [a,b]=[line[i-1],line[i]];
+    const h=Math.sin((b[1]-a[1])*rad/2)**2+Math.cos(a[1]*rad)*Math.cos(b[1]*rad)*Math.sin((b[0]-a[0])*rad/2)**2;
+    cum.push(cum[i-1]+2*R*Math.asin(Math.sqrt(h))); }
+  return rows.map(r=>{ let i=1; while(i<cum.length-1&&cum[i]<r.ch_m) i++;
+    const f=Math.max(0,Math.min(1,(r.ch_m-cum[i-1])/Math.max(1e-9,cum[i]-cum[i-1]))), a=line[i-1], b=line[i];
+    return [a[1]+(b[1]-a[1])*f, a[0]+(b[0]-a[0])*f]; });
+}
+
+const fcShade={id:"fcShade",beforeDraw(c){ const i=c.$fcStart; if(i==null) return;
+  const x=c.scales.x, a=c.chartArea, x0=x.getPixelForValue(i)-((x.getPixelForValue(1)-x.getPixelForValue(0))/2);
+  const g=c.ctx; g.save(); g.fillStyle="rgba(126,87,194,.08)"; g.fillRect(x0,a.top,a.right-x0,a.bottom-a.top);
+  g.strokeStyle="#7e57c2"; g.setLineDash([4,3]); g.beginPath(); g.moveTo(x0,a.top); g.lineTo(x0,a.bottom); g.stroke();
+  g.setLineDash([]); g.fillStyle="#7e57c2"; g.font="600 11px Segoe UI, sans-serif"; g.fillText("NOW → forecast",x0+6,a.top+13); g.restore(); }};
+let YEARS_DONE=false;
+async function fillYears(){
+  if(YEARS_DONE) return;
+  try{
+    const T=await j("/api/timerange"); const y0=+T.epoch_date.slice(0,4), y1=+T.today_date.slice(0,4);
+    $("hydAll").textContent=`all history since ${new Date(T.epoch_date).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} + 72 h forecast`;
+    let h=""; for(let y=y0;y<=y1;y++) h+=`<option value="y${y}" data-agg="daily" data-fh="${y===y1?72:0}">Year ${y}${y===y1?" (1 Jan – today + 72 h forecast)":""}</option>`;
+    $("hydYears").innerHTML=h; YEARS_DONE=true;
+  }catch(e){}
+}
+const dLocal=d=>new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+let HYD_REQ=0;
+async function drawHydro(){
+  await fillYears();
+  const o=$("hydWin").selectedOptions[0], v=o.value, daily=o.dataset.agg==="daily", fh=o.dataset.fh||"24";
+  const q=v[0]==="y"?`year=${v.slice(1)}`:`hours=${v}`;
+  $("hydTitle").textContent=o.textContent+(daily?" (daily)":"");
+  const req=++HYD_REQ;
+  let S; try{ S=await j(`/api/streams/series?stream=${CUR}${secParam()}&${q}&fh=${fh}${daily?"&agg=daily&tz="+(-new Date().getTimezoneOffset()):""}`); }catch(e){ err("Discharge chart failed: "+e.message); return; }
+  if(req!==HYD_REQ) return;
+  const nO=S.times.length, nF=S.forecast.times.length;
+  if(!nO){ if(chHyd) chHyd.destroy(); chHyd=null; $("hydNote").textContent="No data for this period."; return; }
+  const lastDay=daily?S.times[nO-1]:null;
+  const labels=daily? S.times.map((t,i)=>dLocal(t)+(nF&&i===nO-1?" (today so far)":"")).concat(S.forecast.times.map(t=>dLocal(t)+(t===lastDay?" (rest of day, forecast)":" (forecast)")))
+                    : S.times.concat(S.forecast.times).map(t=>tLocal(t));
+  const dense=nO>150;
+  $("legLive").textContent=(daily?"Daily average discharge":"Live discharge (hourly)")+" — solid line"+(dense?"":", filled dots");
+  $("legFc").textContent=(daily?"Forecast discharge (daily average)":"Forecast discharge (hourly)")+" — dashed line, open dots";
+  const rain=S.rain.concat(S.forecast.rain), rmax=Math.max(1,...rain.filter(v=>v!=null));
+  const ds=[
+    {label:daily?"Daily average discharge":"Live discharge",data:S.q.concat(Array(nF).fill(null)),borderColor:"#00897b",backgroundColor:"#00897b",borderWidth:dense?1.6:2.2,pointRadius:dense?0:(daily?3:2),pointHoverRadius:5,fill:false,yAxisID:"y"},
+    {label:"Forecast discharge",data:Array(nO-1).fill(null).concat([S.q[nO-1]],S.forecast.q),borderColor:"#7e57c2",backgroundColor:"#fff",borderWidth:2.2,borderDash:[7,4],
+     pointRadius:ctx=>ctx.dataIndex<nO?0:3.5,pointHoverRadius:6,pointBorderWidth:2,pointBorderColor:"#7e57c2",fill:false,yAxisID:"y"},
+    {type:"bar",label:"Rainfall",data:rain,backgroundColor:"rgba(100,181,246,.75)",yAxisID:"y2",barPercentage:1,categoryPercentage:.9},
+  ];
+  const cfg={type:"line",data:{labels,datasets:ds},plugins:[fcShade],options:{animation:false,interaction:{mode:"index",intersect:false},
+    plugins:{legend:{display:false},tooltip:{filter:it=>it.parsed.y!=null&&!(it.datasetIndex===1&&it.dataIndex===nO-1),
+      callbacks:{label:c=>c.dataset.yAxisID==="y2"?`Rainfall${daily?" (day total)":""}: ${fmm(c.parsed.y)} mm`:`${c.dataset.label}: ${fq(c.parsed.y)} m³/s`}}},
+    scales:{x:{title:{display:true,text:daily?"Date":"Local time"},ticks:{maxTicksLimit:12,autoSkip:true}},
+            y:{title:{display:true,text:"Average discharge (m³/s)"},beginAtZero:true},
+            y2:{position:"right",reverse:true,min:0,max:rmax*3,grid:{drawOnChartArea:false},title:{display:true,text:daily?"Rainfall (mm/day)":"Rainfall (mm/h)"}}}}};
+  if(chHyd) chHyd.destroy(); chHyd=new Chart($("chyd"),cfg); chHyd.$fcStart=nF?nO:null; chHyd.update();
+  $("hydNote").textContent=(daily?"One point per date: average discharge of the day and total rainfall of the day":"Hourly average discharge")+
+    " of the selected stream / section (all its 10 m chainages)."+
+    (S.unavailable_hours?` ${S.unavailable_hours} h without rain data are left out${daily?"":" as gaps"}.`:"");
+}
+
+function drawChainage(P){
+  const s=DATA.streams[CUR];
+  const secs=P.sections.filter(x=>SEC==="all"||String(x.j)===String(SEC));
+  const multi=secs.length>1, ds=[];
+  secs.forEach(x=>{
+    const c=SEC_COL[x.j%SEC_COL.length], nm=multi?x.name+" · ":"";
+    ds.push({label:nm+"Discharge now",data:x.rows.map(r=>({x:r.ch_m,y:r.q_now,l:r.label,j:x.j})),borderColor:c,borderWidth:2.2,pointRadius:0,pointHoverRadius:5,showLine:true,fill:false});
+    ds.push({label:nm+"Forecast discharge (peak, next 24 h)",data:x.rows.map(r=>({x:r.ch_m,y:r.q_peak24,l:r.label,j:x.j})),borderColor:c,borderDash:[7,4],borderWidth:1.8,pointRadius:0,pointHoverRadius:5,showLine:true,fill:false});
+  });
+  const cfg={type:"scatter",data:{datasets:ds},options:{animation:false,interaction:{mode:"nearest",axis:"x",intersect:false},
+    onClick:(e,els)=>{ if(!els.length) return; const d=ds[els[0].datasetIndex].data[els[0].index]; showChainage(d.j,d.l); },
+    onHover:(e,els)=>{ e.native.target.style.cursor=els.length?"pointer":"default"; },
+    plugins:{legend:{display:false},tooltip:{callbacks:{title:it=>`Chainage ${it[0].raw.l}${multi?" · "+s.sections[it[0].raw.j].name:""}`,
+      label:c=>`${c.dataset.label.split(" · ").pop()}: ${c.parsed.y==null?"unavailable":fq(c.parsed.y)+" m³/s"}`}}},
+    scales:{x:{type:"linear",title:{display:true,text:"Chainage from the upstream end (m)"+(multi?" — each line from its own start":"")}},
+            y:{title:{display:true,text:"Discharge (m³/s)"},beginAtZero:true}}}};
+  if(chCh) chCh.destroy(); chCh=new Chart($("cch"),cfg);
+  $("chLeg").innerHTML=`<span>solid line = discharge now</span><span>dashed line = forecast discharge (peak of next 24 h)</span>`+
+    (multi?secs.map(x=>`<span><span class="dot" style="background:${SEC_COL[x.j%SEC_COL.length]}"></span>${x.name}</span>`).join(""):"");
+}
+function showChainage(j,label){
+  const s=DATA.streams[CUR], x=PROF.sections.find(o=>o.j===j); if(!x) return;
+  const k=x.rows.findIndex(r=>r.label===label); if(k<0) return;
+  const r=x.rows[k], ll=sectionPoints(s,j,[r])[0];
+  if(pin) map.removeLayer(pin);
+  pin=L.circleMarker(ll,{radius:9,color:"#fff",weight:3,fillColor:"#d50000",fillOpacity:1}).addTo(map)
+    .bindPopup(`<b>${s.name}${s.n_sections>1?" · "+x.name:""}</b><br>Chainage <b>${r.label}</b><br>`+
+      `Discharge now: <b>${r.q_now==null?"unavailable":fq(r.q_now)+" m³/s"}</b><br>Forecast discharge (peak, next 24 h): ${r.q_peak24==null?"unavailable":fq(r.q_peak24)+" m³/s"}`).openPopup();
+  map.flyTo(ll,Math.max(map.getZoom(),17),{duration:.6});
+  $("map").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function downloadCsv(){
+  if(!PROF) return;
+  const s=DATA.streams[CUR];
+  const lines=["stream,section,chainage,distance_m,upstream_drainage_length_m,discharge_now_m3s,model_hour_utc,data_type"];
+  PROF.sections.forEach(x=>x.rows.forEach(r=>lines.push([`"${s.name}"`,x.name,r.label,r.ch_m,r.l_up_m,r.q_now==null?"":r.q_now,PROF.model_hour,`"${PROF.data_type}"`].join(","))));
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));
+  a.download=`discharge_10m_${s.name.replace(/[^A-Za-z0-9]+/g,"_")}.csv`; a.click();
+}
+
+if(typeof Chart==="undefined"||typeof L==="undefined") err("Chart / map library could not load (no internet for the CDN).");
+init();
+</script>
+</body>
+</html>
