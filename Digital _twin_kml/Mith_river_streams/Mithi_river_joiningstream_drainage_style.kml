@@ -1,0 +1,542 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2" xmlns:kml="http://www.opengis.net/kml/2.2" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:ex="http://earth.google.com/kml/ext">
+<Document>
+	<ex:extension>base64;CooBCoEBCn8KAggBEnkKdwokCiAKAwjQDxoHCNLtZRD_ASEAAAAAAADwPykAAAAAAAAAABgAEg8KCAitgO8HEP8BEKAfGAAaGgoHCP___wcQQBIICK2A7wcQ_wEYoB8gACgAIgkIARIFCP___wcqFwgBEggI____BxD_ARkAAAAAAADwPyAAEgQIARAA</ex:extension>
+	<name>mithi river (1): joining streams (10)</name>
+	<description><![CDATA[<table><tr><td>river</td><td><b>mithi river (1)</b></td></tr><tr><td>data_source</td><td><b>Mithi_river_joiningstream.kml (OSM drainage + digitised lines)</b></td></tr><tr><td>processed_utc</td><td><b>2026-12-07 13:00</b></td></tr><tr><td>joining_streams</td><td><b>10</b></td></tr><tr><td>streams_total_length_km</td><td><b>11.22</b></td></tr><tr><td>direction</td><td><b>all lines digitised upstream to downstream toward Mithi River</b></td></tr></table>]]></description>
+	<Style id="u10">
+		<LineStyle>
+			<color>ff9c27b0</color>
+			<width>2.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="u8">
+		<LineStyle>
+			<color>ff4a8f2b</color>
+			<width>2.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="u6">
+		<LineStyle>
+			<color>ff2f9ee8</color>
+			<width>2.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="u2">
+		<LineStyle>
+			<color>ffad448e</color>
+			<width>2.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="u9">
+		<LineStyle>
+			<color>ffc2a31a</color>
+			<width>2.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="u7">
+		<LineStyle>
+			<color>ff7a3fd4</color>
+			<width>2.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="u5">
+		<LineStyle>
+			<color>ff8c6d1f</color>
+			<width>2.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="u4">
+		<LineStyle>
+			<color>ff327d2e</color>
+			<width>2.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="u3">
+		<LineStyle>
+			<color>ff5b18c2</color>
+			<width>2.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="u1">
+		<LineStyle>
+			<color>ff107ae0</color>
+			<width>2.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="u0">
+		<LineStyle>
+			<color>ff3d26d7</color>
+			<width>2.5</width>
+		</LineStyle>
+	</Style>
+	<Placemark id="04B9AA83C643991F6BF3">
+		<name>Main stream (Mithi River)</name>
+		<description><![CDATA[<table><tr><td>joins</td><td><b>-</b></td></tr><tr><td>outlet_lon</td><td><b>72.840041</b></td></tr><tr><td>outlet_lat</td><td><b>19.048071</b></td></tr><tr><td>lines</td><td><b>drainage2.16</b></td></tr><tr><td>branches</td><td><b>0</b></td></tr><tr><td>main_branch_length_km</td><td><b>0.364</b></td></tr><tr><td>total_length_km</td><td><b>0.364</b></td></tr></table>]]></description>
+		<styleUrl>#u0</styleUrl>
+		<ExtendedData>
+			<Data name="name">
+				<value>Main stream (Mithi River)</value>
+			</Data>
+			<Data name="joins">
+				<value>-</value>
+			</Data>
+			<Data name="outlet_lon">
+				<value>72.840041</value>
+			</Data>
+			<Data name="outlet_lat">
+				<value>19.048071</value>
+			</Data>
+			<Data name="lines">
+				<value>drainage2.16</value>
+			</Data>
+			<Data name="branches">
+				<value>0</value>
+			</Data>
+			<Data name="main_branch_length_km">
+				<value>0.364</value>
+			</Data>
+			<Data name="total_length_km">
+				<value>0.364</value>
+			</Data>
+		</ExtendedData>
+		<MultiGeometry>
+			<LineString>
+				<tessellate>1</tessellate>
+				<coordinates>
+					72.84162120000001,19.0505086,0 72.8410193,19.05035,0 72.84045209999999,19.050016,0 72.8401574,19.0496808,0 72.84004470000001,19.0492937,0 72.84002049999999,19.0488438,0 72.8400412,19.0480714,0 
+				</coordinates>
+			</LineString>
+		</MultiGeometry>
+	</Placemark>
+	<Placemark id="149E2F5A5A43991F6BF3">
+		<name>Upstream 01</name>
+		<description><![CDATA[<table><tr><td>joins</td><td><b>Main stream (Mithi River)</b></td></tr><tr><td>outlet_lon</td><td><b>72.877587</b></td></tr><tr><td>outlet_lat</td><td><b>19.082729</b></td></tr><tr><td>lines</td><td><b>drainage2.48</b></td></tr><tr><td>branches</td><td><b>0</b></td></tr><tr><td>main_branch_length_km</td><td><b>0.435</b></td></tr><tr><td>total_length_km</td><td><b>0.435</b></td></tr></table>]]></description>
+		<styleUrl>#u1</styleUrl>
+		<ExtendedData>
+			<Data name="name">
+				<value>Upstream 01</value>
+			</Data>
+			<Data name="joins">
+				<value>Main stream (Mithi River)</value>
+			</Data>
+			<Data name="outlet_lon">
+				<value>72.877587</value>
+			</Data>
+			<Data name="outlet_lat">
+				<value>19.082729</value>
+			</Data>
+			<Data name="lines">
+				<value>drainage2.48</value>
+			</Data>
+			<Data name="branches">
+				<value>0</value>
+			</Data>
+			<Data name="main_branch_length_km">
+				<value>0.435</value>
+			</Data>
+			<Data name="total_length_km">
+				<value>0.435</value>
+			</Data>
+		</ExtendedData>
+		<MultiGeometry>
+			<LineString>
+				<tessellate>1</tessellate>
+				<coordinates>
+					72.8752040824758,19.0857322672457,0 72.87529414592289,19.0854725493981,0 72.8753423193947,19.0853929584448,0 72.87547008381971,19.0851688470762,0 72.87556224176571,19.0849614916978,0 72.875614604235,19.084858861258,0 72.8757256126699,19.0848106877863,0 72.8758596605912,19.08480440429,0 72.8759518185372,19.0847960262949,0 72.8760523544782,19.0846347498895,0 72.87621572538239,19.0842849685947,0 72.8764366950027,19.083851407349,0 72.8769404219573,19.0832199159694,0 72.8771153126047,19.0831434667642,0 72.87756906612751,19.0827423538862,0 72.8775818294794,19.0827309486859,0 72.8775864664215,19.0827294923547,0 72.8775871107254,19.082729363494,0 
+				</coordinates>
+			</LineString>
+		</MultiGeometry>
+	</Placemark>
+	<Placemark id="2272A649AC43991F6BF3">
+		<name>Upstream 02</name>
+		<description><![CDATA[<table><tr><td>joins</td><td><b>Main stream (Mithi River)</b></td></tr><tr><td>outlet_lon</td><td><b>72.877228</b></td></tr><tr><td>outlet_lat</td><td><b>19.078877</b></td></tr><tr><td>lines</td><td><b>drainage2.47</b></td></tr><tr><td>branches</td><td><b>0</b></td></tr><tr><td>main_branch_length_km</td><td><b>0.261</b></td></tr><tr><td>total_length_km</td><td><b>0.261</b></td></tr></table>]]></description>
+		<styleUrl>#u2</styleUrl>
+		<ExtendedData>
+			<Data name="name">
+				<value>Upstream 02</value>
+			</Data>
+			<Data name="joins">
+				<value>Main stream (Mithi River)</value>
+			</Data>
+			<Data name="outlet_lon">
+				<value>72.877228</value>
+			</Data>
+			<Data name="outlet_lat">
+				<value>19.078877</value>
+			</Data>
+			<Data name="lines">
+				<value>drainage2.47</value>
+			</Data>
+			<Data name="branches">
+				<value>0</value>
+			</Data>
+			<Data name="main_branch_length_km">
+				<value>0.261</value>
+			</Data>
+			<Data name="total_length_km">
+				<value>0.261</value>
+			</Data>
+		</ExtendedData>
+		<MultiGeometry>
+			<LineString>
+				<tessellate>1</tessellate>
+				<coordinates>
+					72.8794208986472,19.0781698481758,0 72.87932865181889,19.0781408075076,0 72.87923128016681,19.0781100585649,0 72.8790297037642,19.0780793096221,0 72.8788725425011,19.0780793096221,0 72.8786043433892,19.0780605186015,0 72.87831052015819,19.0781493488806,0 72.8779022425292,19.0783799659514,0 72.87739659324809,19.0786703726331,0 72.8772278,19.0788773,0 
+				</coordinates>
+			</LineString>
+		</MultiGeometry>
+	</Placemark>
+	<Placemark id="3477BFEB6843991F6BF3">
+		<name>Upstream 03</name>
+		<description><![CDATA[<table><tr><td>joins</td><td><b>Main stream (Mithi River)</b></td></tr><tr><td>outlet_lon</td><td><b>72.872620</b></td></tr><tr><td>outlet_lat</td><td><b>19.072288</b></td></tr><tr><td>lines</td><td><b>drainage2.53</b></td></tr><tr><td>branches</td><td><b>0</b></td></tr><tr><td>main_branch_length_km</td><td><b>0.149</b></td></tr><tr><td>total_length_km</td><td><b>0.149</b></td></tr></table>]]></description>
+		<styleUrl>#u3</styleUrl>
+		<ExtendedData>
+			<Data name="name">
+				<value>Upstream 03</value>
+			</Data>
+			<Data name="joins">
+				<value>Main stream (Mithi River)</value>
+			</Data>
+			<Data name="outlet_lon">
+				<value>72.872620</value>
+			</Data>
+			<Data name="outlet_lat">
+				<value>19.072288</value>
+			</Data>
+			<Data name="lines">
+				<value>drainage2.53</value>
+			</Data>
+			<Data name="branches">
+				<value>0</value>
+			</Data>
+			<Data name="main_branch_length_km">
+				<value>0.149</value>
+			</Data>
+			<Data name="total_length_km">
+				<value>0.149</value>
+			</Data>
+		</ExtendedData>
+		<MultiGeometry>
+			<LineString>
+				<tessellate>1</tessellate>
+				<coordinates>
+					72.8739964080483,19.0720346272004,0 72.87389288028091,19.0720640378619,0 72.8738832891576,19.0720667182055,0 72.87387369154681,19.0720694003042,0 72.8738627725656,19.0720734164941,0 72.87385458867629,19.0720761129243,0 72.8738451785878,19.0720814859543,0 72.8738370799143,19.0720868273358,0 72.8737344322671,19.072131477805,0 72.87335881320401,19.0722351675593,0 72.8733531111973,19.0722365856978,0 72.8733402646003,19.0722393986956,0 72.87333311657871,19.0722407678862,0 72.87332739009101,19.0722407597816,0 72.8731999128931,19.0722522114573,0 72.87319274311309,19.0722522333482,0 72.8731841386726,19.0722522596908,0 72.8731769679041,19.0722522816097,0 72.87316978633611,19.0722536779443,0 72.87316692109771,19.072253671755,0 72.87293847764209,19.0722612051313,0 72.8729283556417,19.0722626369992,0 72.8729254806355,19.0722626440117,0 72.8729111050006,19.0722626789093,0 72.8729024790846,19.0722626998924,0 72.87289241499251,19.0722627243268,0 72.8728823503548,19.0722627488025,0 72.8728765988815,19.0722627627858,0 72.8726203601601,19.0722884179037,0 
+				</coordinates>
+			</LineString>
+		</MultiGeometry>
+	</Placemark>
+	<Placemark id="4B8ACB205343991F6BF3">
+		<name>Upstream 04</name>
+		<description><![CDATA[<table><tr><td>joins</td><td><b>Main stream (Mithi River)</b></td></tr><tr><td>outlet_lon</td><td><b>72.870642</b></td></tr><tr><td>outlet_lat</td><td><b>19.081622</b></td></tr><tr><td>lines</td><td><b>drainage2.37</b></td></tr><tr><td>branches</td><td><b>0</b></td></tr><tr><td>main_branch_length_km</td><td><b>0.667</b></td></tr><tr><td>total_length_km</td><td><b>0.667</b></td></tr></table>]]></description>
+		<styleUrl>#u4</styleUrl>
+		<ExtendedData>
+			<Data name="name">
+				<value>Upstream 04</value>
+			</Data>
+			<Data name="joins">
+				<value>Main stream (Mithi River)</value>
+			</Data>
+			<Data name="outlet_lon">
+				<value>72.870642</value>
+			</Data>
+			<Data name="outlet_lat">
+				<value>19.081622</value>
+			</Data>
+			<Data name="lines">
+				<value>drainage2.37</value>
+			</Data>
+			<Data name="branches">
+				<value>0</value>
+			</Data>
+			<Data name="main_branch_length_km">
+				<value>0.667</value>
+			</Data>
+			<Data name="total_length_km">
+				<value>0.667</value>
+			</Data>
+		</ExtendedData>
+		<MultiGeometry>
+			<LineString>
+				<tessellate>1</tessellate>
+				<coordinates>
+					72.8763395,19.0789818,0 72.8759663,19.0791682,0 72.874306,19.0799312,0 72.8734584,19.0802836,0 72.8706421,19.081622,0 
+				</coordinates>
+			</LineString>
+		</MultiGeometry>
+	</Placemark>
+	<Placemark id="565EBC525A43991F6BF3">
+		<name>Upstream 05</name>
+		<description><![CDATA[<table><tr><td>joins</td><td><b>Main stream (Mithi River)</b></td></tr><tr><td>outlet_lon</td><td><b>72.868460</b></td></tr><tr><td>outlet_lat</td><td><b>19.057181</b></td></tr><tr><td>lines</td><td><b>drainage2.54</b></td></tr><tr><td>branches</td><td><b>0</b></td></tr><tr><td>main_branch_length_km</td><td><b>0.135</b></td></tr><tr><td>total_length_km</td><td><b>0.135</b></td></tr></table>]]></description>
+		<styleUrl>#u5</styleUrl>
+		<ExtendedData>
+			<Data name="name">
+				<value>Upstream 05</value>
+			</Data>
+			<Data name="joins">
+				<value>Main stream (Mithi River)</value>
+			</Data>
+			<Data name="outlet_lon">
+				<value>72.868460</value>
+			</Data>
+			<Data name="outlet_lat">
+				<value>19.057181</value>
+			</Data>
+			<Data name="lines">
+				<value>drainage2.54</value>
+			</Data>
+			<Data name="branches">
+				<value>0</value>
+			</Data>
+			<Data name="main_branch_length_km">
+				<value>0.135</value>
+			</Data>
+			<Data name="total_length_km">
+				<value>0.135</value>
+			</Data>
+		</ExtendedData>
+		<MultiGeometry>
+			<LineString>
+				<tessellate>1</tessellate>
+				<coordinates>
+					72.8696835519968,19.0568395986343,0 72.869680115092,19.0568413682626,0 72.86967323747881,19.0568449097799,0 72.86960202511381,19.0568753427381,0 72.8695881637048,19.0568808325092,0 72.8695777015697,19.0568845110776,0 72.8695635778725,19.0568882215772,0 72.86955648353781,19.0568900644858,0 72.8695493848422,19.0568919085615,0 72.86939114793149,19.0569500340301,0 72.8693838411197,19.0569501611447,0 72.86938018669009,19.0569502248155,0 72.8693243055363,19.0569587181544,0 72.8693133430347,19.0569589580524,0 72.8693042013592,19.0569591581557,0 72.8692917194638,19.0569631282597,0 72.86928638583289,19.0569650959083,0 72.8691954501567,19.0569835533513,0 72.86918799157159,19.0569836492032,0 72.8691733497872,19.0569875783789,0 72.869164140659,19.0569895565352,0 72.86915666696621,19.0569896526815,0 72.869143705132,19.0569916796727,0 72.8691363444544,19.0569936360277,0 72.869125352098,19.0569975043996,0 72.86911610296811,19.0569994894274,0 72.8691089497156,19.0570051829497,0 72.8690995701088,19.0570053062444,0 72.86896941095389,19.0570409333073,0 72.8689486960312,19.0570449350615,0 72.86893551817219,19.0570470588588,0 72.868924393851,19.0570512749173,0 72.86891504375841,19.0570534955232,0 72.8689000914943,19.0570578360274,0 72.86889070615101,19.0570600655351,0 72.8688778277867,19.0570702300747,0 72.8687326453974,19.0570994828202,0 72.8687191493546,19.0571014590339,0 72.8686960098962,19.0571072320823,0 72.86866893813669,19.0571090053108,0 72.8686592739207,19.0571108327817,0 72.86865347071409,19.0571124893177,0 72.8686399348519,19.057115724714,0 72.86863220456731,19.057117303231,0 72.8686167555235,19.0571204578289,0 72.8685110372386,19.0571525868945,0 72.868459807363,19.0571808862303,0 
+				</coordinates>
+			</LineString>
+		</MultiGeometry>
+	</Placemark>
+	<Placemark id="6C740F074E43991F6BF3">
+		<name>Upstream 06</name>
+		<description><![CDATA[<table><tr><td>joins</td><td><b>Main stream (Mithi River)</b></td></tr><tr><td>outlet_lon</td><td><b>72.857101</b></td></tr><tr><td>outlet_lat</td><td><b>19.057311</b></td></tr><tr><td>lines</td><td><b>drainage2.2</b></td></tr><tr><td>branches</td><td><b>0</b></td></tr><tr><td>main_branch_length_km</td><td><b>1.269</b></td></tr><tr><td>total_length_km</td><td><b>1.269</b></td></tr></table>]]></description>
+		<styleUrl>#u6</styleUrl>
+		<ExtendedData>
+			<Data name="name">
+				<value>Upstream 06</value>
+			</Data>
+			<Data name="joins">
+				<value>Main stream (Mithi River)</value>
+			</Data>
+			<Data name="outlet_lon">
+				<value>72.857101</value>
+			</Data>
+			<Data name="outlet_lat">
+				<value>19.057311</value>
+			</Data>
+			<Data name="lines">
+				<value>drainage2.2</value>
+			</Data>
+			<Data name="branches">
+				<value>0</value>
+			</Data>
+			<Data name="main_branch_length_km">
+				<value>1.269</value>
+			</Data>
+			<Data name="total_length_km">
+				<value>1.269</value>
+			</Data>
+		</ExtendedData>
+		<MultiGeometry>
+			<LineString>
+				<tessellate>1</tessellate>
+				<coordinates>
+					72.8525365176592,19.0672474861857,0 72.85307589999999,19.0662225,0 72.8541352,19.0653553,0 72.857573,19.0595016,0 72.8575945,19.058883,0 72.857219,19.0582543,0 72.857101,19.0573112,0 
+				</coordinates>
+			</LineString>
+		</MultiGeometry>
+	</Placemark>
+	<Placemark id="78F0868E5843991F6BF3">
+		<name>Upstream 07</name>
+		<description><![CDATA[<table><tr><td>joins</td><td><b>Main stream (Mithi River)</b></td></tr><tr><td>outlet_lon</td><td><b>72.851800</b></td></tr><tr><td>outlet_lat</td><td><b>19.047435</b></td></tr><tr><td>lines</td><td><b>drainage2.8, drainage2.11, drainage2.7, drainage2.26, drainage2.28</b></td></tr><tr><td>branch_lines</td><td><b>drainage2.18, drainage2.55</b></td></tr><tr><td>branches</td><td><b>2</b></td></tr><tr><td>main_branch_length_km</td><td><b>3.304</b></td></tr><tr><td>total_length_km</td><td><b>4.149</b></td></tr></table>]]></description>
+		<styleUrl>#u7</styleUrl>
+		<ExtendedData>
+			<Data name="name">
+				<value>Upstream 07</value>
+			</Data>
+			<Data name="joins">
+				<value>Main stream (Mithi River)</value>
+			</Data>
+			<Data name="outlet_lon">
+				<value>72.851800</value>
+			</Data>
+			<Data name="outlet_lat">
+				<value>19.047435</value>
+			</Data>
+			<Data name="lines">
+				<value>drainage2.8, drainage2.11, drainage2.7, drainage2.26, drainage2.28</value>
+			</Data>
+			<Data name="branch_lines">
+				<value>drainage2.18, drainage2.55</value>
+			</Data>
+			<Data name="branches">
+				<value>2</value>
+			</Data>
+			<Data name="main_branch_length_km">
+				<value>3.304</value>
+			</Data>
+			<Data name="total_length_km">
+				<value>4.149</value>
+			</Data>
+		</ExtendedData>
+		<MultiGeometry>
+			<LineString>
+				<tessellate>1</tessellate>
+				<coordinates>
+					72.8622129635349,19.0470368590392,0 72.86447819999999,19.0504296,0 72.8648852,19.0510036,0 72.8662478,19.0530365,0 72.866523,19.053511,0 72.8666394,19.0538742,0 72.8666992,19.0543946,0 72.8663169,19.0544797,0 72.86475590000001,19.0542271,0 72.86314900000001,19.0539468,0 72.85869479999999,19.0529645,0 72.85809140000001,19.0528783,0 72.8577816,19.052891,0 72.8571005,19.052929,0 72.8558792,19.0531681,0 72.8553505,19.0530904,0 72.8549191,19.0529367,0 72.8547428,19.0526774,0 72.8546594,19.0524458,0 72.8545424,19.0523348,0 72.8537171,19.0520746,0 72.8534646,19.0520053,0 72.8532345,19.0519941,0 72.852808,19.0520206,0 72.8522734,19.0521085,0 72.852135,19.0521404,0 72.8518102,19.0522152,0 72.8519744,19.05204,0 72.8521178,19.051924,0 72.85228069999999,19.051334,0 72.85235779999999,19.0510775,0 72.85247870000001,19.0507805,0 72.8525281,19.0507142,0 72.8525975,19.0506006,0 72.8527862,19.0503208,0 72.85308449999999,19.0499911,0 72.8535019,19.0493784,0 72.8538765,19.0488823,0 72.85373250000001,19.0488196,0 72.85361469999999,19.04876,0 72.8534968,19.0486263,0 72.853132,19.0483575,0 72.85251510000001,19.0478885,0 72.85239249999999,19.0477756,0 72.8522064,19.0474928,0 72.8520462,19.0474143,0 72.8519099,19.0474005,0 72.85179979999999,19.0474354,0 
+				</coordinates>
+			</LineString>
+			<LineString>
+				<tessellate>1</tessellate>
+				<coordinates>
+					72.85809140000001,19.0528783,0 72.85767559999999,19.0524597,0 72.8572545,19.0521301,0 72.85655920000001,19.0518934,0 72.8562889,19.0517206,0 72.8560234,19.051367,0 72.85570420000001,19.0508472,0 72.85571160000001,19.0507601,0 72.8559664,19.0505902,0 72.8561193,19.0504508,0 72.8561682,19.0502337,0 72.85605289999999,19.0499903,0 72.8558196,19.0497875,0 72.8555192,19.0496594,0 72.8550659,19.0495048,0 72.8548921,19.0493983,0 72.8542005,19.0489823,0 72.8540732,19.0489449,0 72.853977,19.0489093,0 72.8538765,19.0488823,0 
+				</coordinates>
+			</LineString>
+			<LineString>
+				<tessellate>1</tessellate>
+				<coordinates>
+					72.8567350110341,19.0491446171289,0 72.8565292199096,19.0493041482304,0 72.8565241194279,19.0493094307855,0 72.8563792156876,19.049426885327,0 72.85637264151509,19.0494304935626,0 72.8561949310872,19.0495981289668,0 72.85619146190361,19.0496027837293,0 72.8560546149361,19.0497658993553,0 72.8559281650171,19.0498642530046,0 
+				</coordinates>
+			</LineString>
+		</MultiGeometry>
+	</Placemark>
+	<Placemark id="809F0FE0A643991F6BF3">
+		<name>Upstream 08</name>
+		<description><![CDATA[<table><tr><td>joins</td><td><b>Main stream (Mithi River)</b></td></tr><tr><td>outlet_lon</td><td><b>72.844507</b></td></tr><tr><td>outlet_lat</td><td><b>19.046696</b></td></tr><tr><td>lines</td><td><b>drainage2.56</b></td></tr><tr><td>branches</td><td><b>0</b></td></tr><tr><td>main_branch_length_km</td><td><b>0.472</b></td></tr><tr><td>total_length_km</td><td><b>0.472</b></td></tr></table>]]></description>
+		<styleUrl>#u8</styleUrl>
+		<ExtendedData>
+			<Data name="name">
+				<value>Upstream 08</value>
+			</Data>
+			<Data name="joins">
+				<value>Main stream (Mithi River)</value>
+			</Data>
+			<Data name="outlet_lon">
+				<value>72.844507</value>
+			</Data>
+			<Data name="outlet_lat">
+				<value>19.046696</value>
+			</Data>
+			<Data name="lines">
+				<value>drainage2.56</value>
+			</Data>
+			<Data name="branches">
+				<value>0</value>
+			</Data>
+			<Data name="main_branch_length_km">
+				<value>0.472</value>
+			</Data>
+			<Data name="total_length_km">
+				<value>0.472</value>
+			</Data>
+		</ExtendedData>
+		<MultiGeometry>
+			<LineString>
+				<tessellate>1</tessellate>
+				<coordinates>
+					72.84659470075781,19.0429859750313,0 72.84655452332321,19.0431571123042,0 72.8465494734167,19.0431793827115,0 72.8465497992547,19.0431905349836,0 72.8463978325304,19.0435842293181,0 72.8462091725668,19.0440772908121,0 72.84584232232319,19.0449671133794,0 72.8458295135118,19.0449912338354,0 72.8458167010931,19.0450395395607,0 72.845778266189,19.0450998288921,0 72.8452908271873,19.0455821346141,0 72.84527794925791,19.0456062554357,0 72.84522652240641,19.0456544695828,0 72.84520077441969,19.0456906607203,0 72.8448018361763,19.0462837277329,0 72.8445068783042,19.0466964054339,0 
+				</coordinates>
+			</LineString>
+		</MultiGeometry>
+	</Placemark>
+	<Placemark id="9DEABDE7B643991F6BF3">
+		<name>Upstream 09</name>
+		<description><![CDATA[<table><tr><td>joins</td><td><b>Main stream (Mithi River)</b></td></tr><tr><td>outlet_lon</td><td><b>72.844542</b></td></tr><tr><td>outlet_lat</td><td><b>19.052700</b></td></tr><tr><td>lines</td><td><b>drainage2.31, drainage2.42, drainage2.41, drainage2.44, drainage2.43, drainage2.9</b></td></tr><tr><td>branch_lines</td><td><b>drainage2.39, drainage2.40</b></td></tr><tr><td>branches</td><td><b>2</b></td></tr><tr><td>main_branch_length_km</td><td><b>0.818</b></td></tr><tr><td>total_length_km</td><td><b>1.157</b></td></tr></table>]]></description>
+		<styleUrl>#u9</styleUrl>
+		<ExtendedData>
+			<Data name="name">
+				<value>Upstream 09</value>
+			</Data>
+			<Data name="joins">
+				<value>Main stream (Mithi River)</value>
+			</Data>
+			<Data name="outlet_lon">
+				<value>72.844542</value>
+			</Data>
+			<Data name="outlet_lat">
+				<value>19.052700</value>
+			</Data>
+			<Data name="lines">
+				<value>drainage2.31, drainage2.42, drainage2.41, drainage2.44, drainage2.43, drainage2.9</value>
+			</Data>
+			<Data name="branch_lines">
+				<value>drainage2.39, drainage2.40</value>
+			</Data>
+			<Data name="branches">
+				<value>2</value>
+			</Data>
+			<Data name="main_branch_length_km">
+				<value>0.818</value>
+			</Data>
+			<Data name="total_length_km">
+				<value>1.157</value>
+			</Data>
+		</ExtendedData>
+		<MultiGeometry>
+			<LineString>
+				<tessellate>1</tessellate>
+				<coordinates>
+					72.84157536595031,19.0578852117706,0 72.8415837,19.0573847,0 72.8415542,19.0569436,0 72.84156470000001,19.0564935,0 72.8415691,19.0564222,0 72.8416374,19.0558737,0 72.8417956,19.0557926,0 72.84195920000001,19.055425,0 72.8422355,19.0546543,0 72.8423246,19.0542246,0 72.8423928,19.0537252,0 72.84279309999999,19.0526921,0 72.8429338,19.0524572,0 72.8431911,19.0523574,0 72.8442819,19.0527586,0 72.844471,19.0527981,0 72.8445418,19.0526999,0 
+				</coordinates>
+			</LineString>
+			<LineString>
+				<tessellate>1</tessellate>
+				<coordinates>
+					72.84342460000001,19.0558352,0 72.8435897,19.0552714,0 
+				</coordinates>
+			</LineString>
+			<LineString>
+				<tessellate>1</tessellate>
+				<coordinates>
+					72.843631,19.0551413,0 72.8439982,19.0538707,0 72.8441741,19.0534279,0 72.844471,19.0527981,0 
+				</coordinates>
+			</LineString>
+		</MultiGeometry>
+	</Placemark>
+	<Placemark id="A1C6609AA043991F6BF3">
+		<name>Upstream 10</name>
+		<description><![CDATA[<table><tr><td>joins</td><td><b>Main stream (Mithi River)</b></td></tr><tr><td>outlet_lon</td><td><b>72.843759</b></td></tr><tr><td>outlet_lat</td><td><b>19.051333</b></td></tr><tr><td>lines</td><td><b>drainage2.25, drainage2.19, drainage2.21, drainage2.27</b></td></tr><tr><td>branch_lines</td><td><b>drainage2.34</b></td></tr><tr><td>branches</td><td><b>1</b></td></tr><tr><td>main_branch_length_km</td><td><b>1.789</b></td></tr><tr><td>total_length_km</td><td><b>2.528</b></td></tr></table>]]></description>
+		<styleUrl>#u10</styleUrl>
+		<ExtendedData>
+			<Data name="name">
+				<value>Upstream 10</value>
+			</Data>
+			<Data name="joins">
+				<value>Main stream (Mithi River)</value>
+			</Data>
+			<Data name="outlet_lon">
+				<value>72.843759</value>
+			</Data>
+			<Data name="outlet_lat">
+				<value>19.051333</value>
+			</Data>
+			<Data name="lines">
+				<value>drainage2.25, drainage2.19, drainage2.21, drainage2.27</value>
+			</Data>
+			<Data name="branch_lines">
+				<value>drainage2.34</value>
+			</Data>
+			<Data name="branches">
+				<value>1</value>
+			</Data>
+			<Data name="main_branch_length_km">
+				<value>1.789</value>
+			</Data>
+			<Data name="total_length_km">
+				<value>2.528</value>
+			</Data>
+		</ExtendedData>
+		<MultiGeometry>
+			<LineString>
+				<tessellate>1</tessellate>
+				<coordinates>
+					72.84759889999999,19.0516978,0 72.84787230000001,19.0514386,0 72.8484066,19.0507496,0 72.84880769999999,19.0503232,0 72.8506677,19.0478137,0 72.85041289999999,19.0467084,0 72.8485031,19.0462976,0 72.84806140000001,19.0461603,0 72.8476354,19.0461661,0 72.8469676,19.046052,0 72.84643920000001,19.0459759,0 72.8461978,19.0460216,0 72.84586520000001,19.0461407,0 72.84552189999999,19.0463207,0 72.84539580000001,19.0464298,0 72.8436933,19.0506886,0 72.84368910000001,19.0508198,0 72.84375919999999,19.0513328,0 
+				</coordinates>
+			</LineString>
+			<LineString>
+				<tessellate>1</tessellate>
+				<coordinates>
+					72.85090152219161,19.0402635764433,0 72.850881,19.040314,0 72.8500092,19.041293,0 72.8491561,19.0421899,0 72.84882899999999,19.0426971,0 72.84866049999999,19.0431751,0 72.8485582,19.0436764,0 72.8480742,19.0460361,0 72.84806140000001,19.0461603,0 
+				</coordinates>
+			</LineString>
+		</MultiGeometry>
+	</Placemark>
+</Document>
+</kml>
