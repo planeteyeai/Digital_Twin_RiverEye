@@ -21,6 +21,8 @@ to auto-refresh should be polled roughly once a minute by the client.
   GET  /api/hydrograph?cell=520&year=2021  -> one calendar year (1 Jan - 31 Dec; this year: up to now + 72 h forecast)
                                    + year summary: peak discharge / stage and when, rain total, hours above
                                    watch / warning / danger
+  GET  /api/hydrograph?i0=100&i1=300&hours=24&fh=24 -> AVERAGE over every chainage i0..i1 (area-wise): stage,
+                                   discharge, bed, watch / warning / danger, crest and rain averaged; fh = forecast hours
   GET  /api/rating?cell=520      -> stage-discharge rating curve at that station + Q at watch/warning/danger
   GET  /api/stations?from_km=&to_km=   -> every chainage station (10 m): discharge, velocity, depth, stage, margin
   GET  /api/stations.csv?from_km=&to_km=  -> same as a CSV download
@@ -262,6 +264,30 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/rivers":
                 return self._send(200, [_river_info(name, eng) for name, eng in ENGINES.items()])
 
+            if u.path in ("/streams", "/streams.html"):
+                with open(os.path.join(STATIC, "streams.html"), "rb") as f:
+                    return self._send(200, f.read(), "text/html; charset=utf-8")
+            if u.path.startswith("/api/streams"):
+                sm = _streams_model()
+                if u.path == "/api/streams":
+                    return self._send(200, sm.list_payload())
+                sidx = q.get("stream", ["0"])[0]
+                sdt = _pick_dt(q)
+                sec = q.get("section", ["all"])[0] or "all"
+                if u.path == "/api/streams/profile":
+                    return self._send(200, sm.profile(sidx, sdt))
+                if u.path == "/api/streams/live":
+                    return self._send(200, sm.live(sidx, sec, sdt))
+                if u.path == "/api/streams/series":
+                    hrs = q.get("hours", ["72"])[0]
+                    hrs = 10 ** 6 if hrs == "all" else int(float(hrs or 72))
+                    return self._send(200, sm.series(sidx, sec, sdt, hrs,
+                                                     fc_hours=int(float(q.get("fh", ["24"])[0] or 24)),
+                                                     agg=(q.get("agg", [""])[0] or None),
+                                                     tz_min=int(float(q.get("tz", ["330"])[0] or 330)),
+                                                     year=(q.get("year", [""])[0] or None)))
+                return self._send(404, {"error": "unknown streams endpoint"})
+
             if u.path == "/api/timerange":
                 now = utc_now()
                 return self._send(200, {
@@ -295,6 +321,25 @@ class Handler(BaseHTTPRequestHandler):
                 cell = int(q.get("cell", [str(n_cells // 2)])[0])
                 cell = max(0, min(n_cells - 1, cell))
                 yr = (q.get("year", [""])[0] or "").strip()
+                fh = int(float(q.get("fh", ["72"])[0] or 72))
+                # i0 & i1 -> AVERAGE over every chainage station of the stretch i0..i1 (area-wise hydrograph)
+                if q.get("i0") and q.get("i1"):
+                    i0, i1 = int(q["i0"][0]), int(q["i1"][0])
+                    if yr:
+                        from .engine import EPOCH as _EP
+                        try:
+                            yr_i = int(yr)
+                        except ValueError:
+                            return self._send(400, {"error": "year must be a number, e.g. year=2021"})
+                        if not (_EP.year <= yr_i <= utc_now().year):
+                            return self._send(400, {"error": f"year must be {_EP.year}..{utc_now().year}"})
+                        return self._send(200, engine.hydrograph_avg(i0, i1, dt, year=yr_i, fc_hours=fh))
+                    hours = q.get("hours", ["72"])[0]
+                    hours = 10 ** 6 if hours == "all" else int(float(hours or 72))
+                    agg = (q.get("agg", [""])[0] or "").strip() or None
+                    tz_min = int(float(q.get("tz", ["330"])[0] or 330))
+                    return self._send(200, engine.hydrograph_avg(i0, i1, dt, hours=hours, fc_hours=fh,
+                                                                 agg=agg, tz_min=tz_min))
                 if yr:
                     from .engine import EPOCH as _EP
                     try:
@@ -595,6 +640,20 @@ def _stations_workbook(engine, dt, loc):
         fname = f"discharge_10m_{engine.river.key}_all_locations.xlsx"
     fname = "".join(ch if ch.isalnum() or ch in "._-" else "_" for ch in fname)
     return write_xlsx(sheets), fname
+
+
+_STREAMS = {"model": None, "eng": None}
+_STREAMS_LOCK = threading.Lock()
+
+
+def _streams_model():
+    """Mithi River Streams module (naditwin/streams.py), driven by the Mithi river twin's live rain + parameters."""
+    from .streams import StreamsModel
+    eng = next((e for e in ENGINES.values() if e.river.key == "mithi"), None)
+    with _STREAMS_LOCK:
+        if _STREAMS["model"] is None or _STREAMS["eng"] is not eng:
+            _STREAMS["model"], _STREAMS["eng"] = StreamsModel(eng), eng
+        return _STREAMS["model"]
 
 
 def serve(port=8080, seed=42, gauge_csv=None):
