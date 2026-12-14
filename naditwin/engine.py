@@ -934,6 +934,162 @@ class TwinEngine:
                 "observed_rain": r_obs, "forecast": fc, "levels": self.levels(cell), "datum": self.datum_short,
                 "q_danger": self._r(self.q_for_stage(cell, self.threshold(cell)), 1)}
 
+    # ------------------- stretch-average hydrograph (all chainages of an area) -------------------
+    AVG_HYDRO_WORK = 1_500_000     # max (hours x stations) evaluated for one average hydrograph
+
+    def hydrograph_avg(self, i0, i1, dt=None, hours=PAST_WINDOW_H, year=None, fc_hours=FORECAST_HOURS,
+                      agg=None, tz_min=330):
+        """Hydrograph AVERAGED over every chainage station i0..i1 (e.g. the whole Vakola -> Kurla stretch):
+        river stage (water level), discharge, bed level, watch / warning / danger level, bank crest and rain are the
+        mean over all stations of the stretch at each hour. Each plotted bin keeps the PEAK of the hourly averages.
+        For very long windows the stations are evenly sub-sampled (n_used vs n_chainages says how many) so the
+        request stays fast; for windows up to a few weeks every station is used."""
+        r = self.river
+        n = r.n_cells
+        i0, i1 = max(0, min(n - 1, int(i0))), max(0, min(n - 1, int(i1)))
+        if i1 < i0:
+            i0, i1 = i1, i0
+        now_idx = self.idx_for(dt if year is None else None)
+        if year is not None:
+            year = int(year)
+            y0 = hours_since_epoch(datetime(year, 1, 1, tzinfo=timezone.utc))
+            y1 = hours_since_epoch(datetime(year + 1, 1, 1, tzinfo=timezone.utc)) - 1
+            lo, idx = max(0, y0), min(y1, now_idx)
+            if idx < lo:
+                raise ValueError(f"no data for {year}: the record runs from {EPOCH:%d %b %Y} to today")
+            running = idx == now_idx
+        else:
+            idx = now_idx
+            hours = max(6, min(int(hours), idx + 1))
+            lo = idx - hours + 1
+            running = True
+        daily = (agg == "daily") and year is None
+        tzd = timedelta(minutes=int(tz_min or 0))
+        lday = lambda h: (EPOCH + timedelta(hours=h) + tzd).date()     # local calendar day of hour h
+        if daily:   # start at the local midnight so the first day is a FULL day
+            for _ in range(24):
+                if lo > 0 and lday(lo - 1) == lday(lo):
+                    lo -= 1
+                else:
+                    break
+        hours = idx - lo + 1
+        fc_hours = max(1, min(FORECAST_HOURS, int(fc_hours or FORECAST_HOURS)))
+        all_cells = list(range(i0, i1 + 1))
+        max_cells = max(1, self.AVG_HYDRO_WORK // max(1, hours + (fc_hours if running else 0)))
+        if len(all_cells) > max_cells:
+            k = len(all_cells)
+            cells = sorted({all_cells[int(round(j * (k - 1) / max(1, max_cells - 1)))] for j in range(max_cells)})
+        else:
+            cells = all_cells
+        nc = len(cells)
+        mean = lambda v: sum(v) / len(v) if v else None
+        # average levels over ALL stations of the stretch (cheap)
+        lv_all = [self.levels(c) for c in all_cells]
+        lv = {k: round(mean([L[k] for L in lv_all]), 2) for k in ("watch", "warning", "danger", "crest", "bed", "survey_wse")}
+        lv["min_danger"] = round(min(L["danger"] for L in lv_all), 2)
+        lv["max_danger"] = round(max(L["danger"] for L in lv_all), 2)
+        # rain: hourly rain of each station's km, averaged over the stretch
+        rain_seg = (self.live_info or {}).get("rain_seg") if self.live_raw is not None else None
+        seg_w = {}
+        for c in all_cells:
+            sg = self.seg_of_cell[c]
+            seg_w[sg] = seg_w.get(sg, 0) + 1
+        def rain_h(h):
+            if not rain_seg:
+                return None
+            tot = 0.0
+            for sg, w in seg_w.items():
+                row = rain_seg[sg]
+                tot += (row[h] if 0 <= h < len(row) and row[h] is not None else 0.0) * w
+            return tot / len(all_cells)
+        # hourly stretch averages
+        st_h, q_h = [], []
+        for h in range(lo, idx + 1):
+            qs = [self._q_cell_h(c, h) for c in cells]
+            q_h.append(sum(qs) / nc)
+            st_h.append(sum(self.wse_at(qv, c) for qv, c in zip(qs, cells)) / nc)
+        step = max(1, int(math.ceil(hours / MAX_HYDRO_POINTS)))
+        times, q_obs, st_obs, r_obs = [], [], [], []
+        if daily:
+            # history as DAILY values (local calendar day): mean discharge, mean stage, TOTAL rain of the day
+            step = 24
+            day_bins = []
+            for k in range(hours):
+                d = lday(lo + k)
+                if not day_bins or day_bins[-1][0] != d:
+                    day_bins.append([d, k, k + 1])
+                else:
+                    day_bins[-1][2] = k + 1
+            for d, b0, b1 in day_bins:
+                times.append(d.isoformat())
+                q_obs.append(round(sum(q_h[b0:b1]) / (b1 - b0), 2))
+                st_obs.append(round(sum(st_h[b0:b1]) / (b1 - b0), 3))
+                r_obs.append(round(sum(rain_h(lo + h) for h in range(b0, b1)), 2) if rain_seg else None)
+            last_day_hours = day_bins[-1][2] - day_bins[-1][1] if day_bins else 0
+        for b0 in (range(0, hours, step) if not daily else []):
+            b1 = min(hours, b0 + step)
+            times.append(iso_h(lo + b0))
+            q_obs.append(round(max(q_h[b0:b1]), 2))
+            st_obs.append(round(max(st_h[b0:b1]), 3))
+            r_obs.append(round(sum(rain_h(lo + h) for h in range(b0, b1)), 2) if rain_seg else None)
+        # forecast: mean over the stations of the P10 / median / P90 of each station
+        fc = {k: [] for k in ("median", "p10", "p90", "q_median", "q_p10", "q_p90", "times")}
+        fc["rain"] = [] if rain_seg else None
+        if running:
+            qq = self._qq(idx)
+            for k in range(fc_hours):
+                t = idx + k + 1
+                acc = [0.0] * 6
+                for c in cells:
+                    rr = self._ratio(c, t)
+                    q10, q50, q90 = (v * rr for v in qq[self.seg_of_cell[c]][k])
+                    acc[0] += self.wse_at(q10, c); acc[1] += self.wse_at(q50, c); acc[2] += self.wse_at(q90, c)
+                    acc[3] += q10; acc[4] += q50; acc[5] += q90
+                fc["p10"].append(round(acc[0] / nc, 3)); fc["median"].append(round(acc[1] / nc, 3))
+                fc["p90"].append(round(acc[2] / nc, 3))
+                fc["q_p10"].append(round(acc[3] / nc, 2)); fc["q_median"].append(round(acc[4] / nc, 2))
+                fc["q_p90"].append(round(acc[5] / nc, 2))
+                fc["times"].append(iso_h(t))
+                if rain_seg:
+                    fc["rain"].append(round(rain_h(t), 2))
+        # summary numbers for the stat tiles
+        def rsum(a, b):
+            return round(sum(rain_h(h) for h in range(a, b + 1)), 1) if rain_seg else None
+        stage_now = st_h[-1]
+        summary = {
+            "stage_now": round(stage_now, 3), "q_now": round(q_h[-1], 2),
+            "depth_now": round(stage_now - lv["bed"], 3),
+            "margin_now": round(lv["danger"] - stage_now, 3),
+            "stage_peak_window": round(max(st_h), 3), "q_peak_window": round(max(q_h), 2),
+            "stage_min_window": round(min(st_h), 3),
+            "stage_peak_fc": max(fc["median"]) if fc["median"] else None,
+            "q_peak_fc": max(fc["q_median"]) if fc["q_median"] else None,
+            "rain_window_mm": rsum(lo, idx), "rain_past24_mm": rsum(max(0, now_idx - 23), now_idx),
+            "rain_fc_mm": round(sum(fc["rain"]), 1) if fc.get("rain") else None,
+        }
+        above = {"watch": 0, "warning": 0, "danger": 0}
+        for v in st_h:
+            for nm in above:
+                if v >= lv[nm]:
+                    above[nm] += 1
+        summary["hours_above"] = above
+        out = {"mode": "average", "i0": i0, "i1": i1, "n_chainages": len(all_cells), "n_used": nc,
+               "from_km": round(r.chainage_m[i0] / 1000.0, 3), "to_km": round(r.chainage_m[i1] / 1000.0, 3),
+               "from_label": r.chainage_label[i0], "to_label": r.chainage_label[i1],
+               "chainage_km": round(r.chainage_m[(i0 + i1) // 2] / 1000.0, 3),
+               "step_h": step, "hours": hours, "fc_hours": fc_hours if running else 0,
+               "agg": "daily" if daily else "hourly", "today_hours": last_day_hours if daily else None,
+               "times": times, "observed": st_obs, "observed_q": q_obs, "observed_rain": r_obs, "forecast": fc,
+               "levels": lv, "datum": self.datum_short, "avg_summary": summary, "q_danger": None}
+        if year is not None:
+            ip = max(range(len(q_h)), key=lambda k: q_h[k])
+            out["year"] = year
+            out["year_summary"] = {"year": year, "from": iso_h(lo), "to": iso_h(idx), "complete": not running,
+                                   "peak_q_m3s": round(q_h[ip], 2), "peak_at": iso_h(lo + ip),
+                                   "peak_stage": round(max(st_h), 3), "rain_total_mm": rsum(lo, idx),
+                                   "hours_above": above}
+        return out
+
     def _year_hydrograph(self, cell, year):
         now_idx = self.idx_for(None)
         y0 = hours_since_epoch(datetime(year, 1, 1, tzinfo=timezone.utc))
