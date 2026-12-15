@@ -59,6 +59,19 @@ STREAMS_DIR_CANDIDATES = [os.path.join(ROOT, "Digital _twin_kml", "Mith_river_st
 STEP_M = 10.0
 # streams that are NOT joining streams and are left out of the module (the 0.365 km piece of the Mithi itself)
 EXCLUDE_STREAMS = re.compile(r"main\s*stream|mithi\s*river", re.I)
+# display names of the 10 joining streams (button / map / chart titles); the KML name ("Upstream 01" ...) stays the key for streams_params.json
+STREAM_LABELS = {
+    1: "CSMIA Runway / Kurla West Drain",
+    2: "Kapadia Nagar / Kurla West Drain",
+    3: "BKC East / Trade Centre Drain",
+    4: "Kalina / Kolekalyan Nallah",
+    5: "Chunabhatti / Everard Nagar Drain",
+    6: "Vakola Nallah (Kherwadi / BKC)",
+    7: "Dharavi Nallah (Sion\u2013Dharavi)",
+    8: "Matunga Labour Camp / Dharavi Drain",
+    9: "Bandra East / Kalanagar Nallah",
+    10: "Mahim Nature Park / Dharavi West Nallah",
+}
 KNS = "{http://www.opengis.net/kml/2.2}"
 
 
@@ -186,6 +199,9 @@ class Stream:
         self.kml_name = raw["kml_name"]
         self.ext = raw["ext"]
         self.parts = raw["parts"]
+        _m = re.search(r"(\d+)\s*$", self.name)
+        self.no = int(_m.group(1)) if _m else idx + 1
+        self.label = STREAM_LABELS.get(self.no, self.name)
         self.is_mithi = "mithi" in self.name.lower() and "main" in self.name.lower()
         self.sections = [Section(self, j, p) for j, p in enumerate(self.parts)]
         self.main = self.parts[0]
@@ -237,7 +253,7 @@ class Stream:
         return d
 
     def info(self, geometry=False):
-        d = {"idx": self.idx, "name": self.name, "name_from_kml": bool(self.kml_name),
+        d = {"idx": self.idx, "name": self.name, "no": "%02d" % self.no, "label": self.label, "name_from_kml": bool(self.kml_name),
              "length_m": round(self.length_m, 1), "total_length_m": round(self.total_length_m, 1),
              "n_sections": len(self.sections), "n_branches": len(self.sections) - 1,
              "n_chainages": self.n_chainages, "step_m": STEP_M,
