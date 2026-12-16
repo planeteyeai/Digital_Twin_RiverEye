@@ -496,7 +496,9 @@ class StreamsModel:
                 "model_hour": iso_h(now), "rain_fetched_at": st.get("fetched_at"),
                 "refresh_every_min": round(LIVE_REFRESH_MIN),
                 "data_type": self._data_type(s), "status": st,
-                "params": u["params"] if u else None}
+                "params": u["params"] if u else None,
+                "catchment_km2": u["params"]["catchment_km2"] if u else None,
+                "catchment_source": u["params"]["area_source"] if u else None}
 
     def all_streams_avg(self, h):
         """AVERAGE discharge over every 10 m chainage of every stream (all sections), hour h; (avg, n_chainages)."""
