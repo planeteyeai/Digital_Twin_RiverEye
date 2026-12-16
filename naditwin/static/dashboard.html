@@ -771,7 +771,7 @@ function _renderRiverTabs(){
     `<span class="rn">${_esc(r.name)}</span>`+
     `<span class="rc">${_esc(r.city||(r.uploaded?"uploaded KML":""))}</span>`+
     `<span class="rs">${r.reach_km} km · ${r.n_stations} chainages${r.n_locations?` · ${r.n_locations} locations`:""}${r.has_depth?" · depth":""}</span></button>`).join("");
-  tabs.innerHTML+=_streamsTab();
+  tabs.innerHTML+=_streamsTab()+_mulaStreamsTab();
   if(cards) cards.innerHTML=RIVERS.map((r,i)=>
     `<div class="rcard" onclick="pickRiver(RIVERS[${i}].name)">`+
     `<b>${_esc(r.name)}</b><div class="rc">${_esc(r.city||"uploaded KML")}${r.source_folder?` · ${_esc(r.source_folder)}`:""}</div>`+
@@ -783,6 +783,12 @@ function _renderRiverTabs(){
 function _streamsTab(){
   return `<button class="rtab" onclick="location.href='/streams'" title="Joining streams of the Mithi river (KML in Digital _twin_kml/Mith_river_streams) — discharge every 10 m">`+
     `<span class="rn">Mithi River Streams</span><span class="rc">Mumbai, Maharashtra · joining streams</span>`+
+    `<span class="rs">stream-wise discharge · 10 m chainage</span></button>`;
+}
+// "Mula–Mutha Streams" — separate module (mula_mutha_streams.html)
+function _mulaStreamsTab(){
+  return `<button class="rtab" onclick="location.href='/mula-mutha-streams'" title="Joining streams of the Mula–Mutha (KML in Digital _twin_kml/Mula_mutha_streams) — discharge every 10 m">`+
+    `<span class="rn">Mula–Mutha Streams</span><span class="rc">Pune, Maharashtra · joining streams</span>`+
     `<span class="rs">stream-wise discharge · 10 m chainage</span></button>`;
 }
 function _markActiveTab(){
