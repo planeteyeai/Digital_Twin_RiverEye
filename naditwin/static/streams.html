@@ -275,6 +275,7 @@ function drawLive(L){
   else { mmVal=`<b>${fq(M.min.q)} – ${fq(M.max.q)} m³/s</b>`; mmSub=`<span style="font-weight:700;color:var(--ink)">Min ${fq(M.min.q)} m³/s</span> at ${where(M.min)}<br><span style="font-weight:700;color:var(--ink)">Max ${fq(M.max.q)} m³/s</span> at ${where(M.max)}`; }
   const k=[
     [`Discharge now (average)`,qv(L.q_avg_now),``],
+    [`Catchment`,L.catchment_km2==null?`<b class="un">Unavailable</b>`:`<b>${L.catchment_km2} km²</b>`,L.catchment_source||""],
     [`Discharge range`,(M&&M.min&&M.status!=="unavailable")?`<b>${fq(M.min.q)} – ${fq(M.max.q)} m³/s</b>`:(M?U:mmVal),``],
     [`Forecast discharge (peak, next 24 h)`,qv(L.q_avg_peak24),"average of the selection"],
     [`Rainfall now`,L.rain_now_mm==null?U:`<b>${fmm(L.rain_now_mm)} mm</b>`,"this hour"],
