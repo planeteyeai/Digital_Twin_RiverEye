@@ -43,6 +43,10 @@ BUILTIN_SOURCES = {
         key="mandovi", folder="Mandovi_river", city="Panaji, Goa",
         product_label="NadiTwin — Mandovi estuary, Goa (10 m chainage KML + river polygon + Sentinel-2 depth KML, LIVE rainfall/discharge)",
     ),
+    "Pimpalgaon Joga Dam": dict(
+        key="pimpalgaon_joga_dam", folder="pimplegoan joga dam", city="Junnar, Pune, Maharashtra",
+        product_label="NadiTwin - Pimpalgaon Joga Dam reservoir, Junnar (dam polygon + 10 m line-pin KML + Sentinel-2 depth KML, LIVE inflow/discharge)",
+    ),
 }
 
 ROLES = ("polygon", "chainage", "depth", "locations")
@@ -66,14 +70,14 @@ def find_source_files(name):
     polys = []
     for p in kmls:
         low = os.path.basename(p).lower()
-        if "chainage" in low or "chain" in low:
+        if "chainage" in low or "chain" in low or "line_pins" in low or "pins_10m" in low:
             out["chainage"] = out["chainage"] or p
         elif "depth" in low:
             out["depth"] = out["depth"] or p
         else:
             polys.append(p)
     if polys:      # the river polygon: prefer a file with "river" in the name, else the first one
-        out["polygon"] = next((p for p in polys if "river" in os.path.basename(p).lower()), polys[0])
+        out["polygon"] = next((p for p in polys if "river" in os.path.basename(p).lower() or "polygon" in os.path.basename(p).lower()), polys[0])
     tabs = sorted(glob.glob(os.path.join(d, "*.xlsx")) + glob.glob(os.path.join(d, "*.csv")))
     tabs = [p for p in tabs if not os.path.basename(p).startswith("~$")]   # Excel lock files
     if tabs:
