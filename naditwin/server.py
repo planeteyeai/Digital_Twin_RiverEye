@@ -267,6 +267,29 @@ class Handler(BaseHTTPRequestHandler):
             if u.path in ("/streams", "/streams.html"):
                 with open(os.path.join(STATIC, "streams.html"), "rb") as f:
                     return self._send(200, f.read(), "text/html; charset=utf-8")
+            if u.path in ("/mula-mutha-streams", "/mula_mutha_streams.html"):
+                with open(os.path.join(STATIC, "mula_mutha_streams.html"), "rb") as f:
+                    return self._send(200, f.read(), "text/html; charset=utf-8")
+            if u.path == "/api/mula_streams" or u.path.startswith("/api/mula_streams/"):
+                sm = _mula_streams_model()
+                if u.path == "/api/mula_streams":
+                    return self._send(200, sm.list_payload())
+                sidx = q.get("stream", ["0"])[0]
+                sdt = _pick_dt(q)
+                sec = q.get("section", ["all"])[0] or "all"
+                if u.path == "/api/mula_streams/profile":
+                    return self._send(200, sm.profile(sidx, sdt))
+                if u.path == "/api/mula_streams/live":
+                    return self._send(200, sm.live(sidx, sec, sdt))
+                if u.path == "/api/mula_streams/series":
+                    hrs = q.get("hours", ["72"])[0]
+                    hrs = 10 ** 6 if hrs == "all" else int(float(hrs or 72))
+                    return self._send(200, sm.series(sidx, sec, sdt, hrs,
+                                                     fc_hours=int(float(q.get("fh", ["24"])[0] or 24)),
+                                                     agg=(q.get("agg", [""])[0] or None),
+                                                     tz_min=int(float(q.get("tz", ["330"])[0] or 330)),
+                                                     year=(q.get("year", [""])[0] or None)))
+                return self._send(404, {"error": "unknown streams endpoint"})
             if u.path.startswith("/api/streams"):
                 sm = _streams_model()
                 if u.path == "/api/streams":
@@ -654,6 +677,19 @@ def _streams_model():
         if _STREAMS["model"] is None or _STREAMS["eng"] is not eng:
             _STREAMS["model"], _STREAMS["eng"] = StreamsModel(eng), eng
         return _STREAMS["model"]
+
+
+_MULA_STREAMS = {"model": None, "eng": None}
+
+
+def _mula_streams_model():
+    """Mula–Mutha Streams module (naditwin/mula_streams.py), driven by the Mula–Mutha river twin."""
+    from .mula_streams import MulaStreamsModel, RIVER_KEY
+    eng = next((e for e in ENGINES.values() if e.river.key == RIVER_KEY), None)
+    with _STREAMS_LOCK:
+        if _MULA_STREAMS["model"] is None or _MULA_STREAMS["eng"] is not eng:
+            _MULA_STREAMS["model"], _MULA_STREAMS["eng"] = MulaStreamsModel(eng), eng
+        return _MULA_STREAMS["model"]
 
 
 def serve(port=8080, seed=42, gauge_csv=None):
