@@ -1,0 +1,36 @@
+{
+ "river": "Pimpalgaon Joga Dam",
+ "key": "pimpalgaon_joga_dam",
+ "city": "Junnar, Pune, Maharashtra",
+ "source_folder": "Digital _twin_kml/pimplegoan joga dam",
+ "files": {
+  "polygon": "Digital _twin_kml/pimplegoan joga dam/Pimpalgaon joga Dam polygons.kml",
+  "chainage": "Digital _twin_kml/pimplegoan joga dam/Pimpalgaon_joga_Dam_line_pins_10m.kml",
+  "depth": "Digital _twin_kml/pimplegoan joga dam/Pimpalgaon joga Dam water depth.kml",
+  "locations": null
+ },
+ "signature": {
+  "polygon": {
+   "file": "Pimpalgaon joga Dam polygons.kml",
+   "bytes": 5225,
+   "sha1": "d3f41edc9599e798f7caad49a48ed47f0d32a175"
+  },
+  "chainage": {
+   "file": "Pimpalgaon_joga_Dam_line_pins_10m.kml",
+   "bytes": 290910,
+   "sha1": "100fe7dfc5d4378d0544714d1e977e687a278463"
+  },
+  "depth": {
+   "file": "Pimpalgaon joga Dam water depth.kml",
+   "bytes": 3186061,
+   "sha1": "ee364adb0ac4bdce2b535614c6f3ca8866ebe30b"
+  },
+  "locations": null
+ },
+ "last_action": "built",
+ "built_at_utc": "2026-12-16T07:30:10Z",
+ "notes": [
+  "DEM unreachable (api.open-meteo.com: <urlopen error [Errno -2] Name or service not known>) — assumed chainage 0 = upstream",
+  "depth sampled at 100% of stations (image 2026-11-24, 0.5-24.07 m)"
+ ]
+}

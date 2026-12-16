@@ -1,0 +1,23 @@
+{
+  "display_name": "Pimpalgaon Joga Dam",
+  "slug": "pimpalgaon_joga_dam",
+  "reach_km": 19.85,
+  "n_stations": 1985,
+  "n_bridges": 5,
+  "n_confluences": 0,
+  "span": "B-1 \u2192 B-5",
+  "landmarks_source": "auto",
+  "width_source": "polygon_perpendicular",
+  "chainage_source": "chainage KML",
+  "chainage_step_m": 10.0,
+  "flow_dir": 1,
+  "has_depth": true,
+  "notes": [
+    "DEM unreachable (api.open-meteo.com: <urlopen error [Errno -2] Name or service not known>) \u2014 assumed chainage 0 = upstream",
+    "depth sampled at 100% of stations (image 2026-11-24, 0.5-24.07 m)"
+  ],
+  "uploaded": false,
+  "builtin": true,
+  "city": "Junnar, Pune, Maharashtra",
+  "source_folder": "Digital _twin_kml/pimplegoan joga dam"
+}

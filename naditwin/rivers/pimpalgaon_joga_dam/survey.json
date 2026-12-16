@@ -1,0 +1,9 @@
+{
+ "image_date": "2026-11-24",
+ "depth_min_m": 0.5,
+ "depth_max_m": 24.07,
+ "note": "Sentinel-2 relative depth. Image date: 2026-11-24. Analysis date: 2026-12-02. Water area: 2401.614229444603 ha. Depth range: 0.5-24.07 m. Depth is a relative band-ratio estimate and is not survey-grade bathymetry.",
+ "coverage": 1.0,
+ "decoder": "Pillow",
+ "source": "water-depth KML overlay (light = shallow, dark = deep)"
+}

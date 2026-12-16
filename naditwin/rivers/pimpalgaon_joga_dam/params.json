@@ -1,0 +1,10 @@
+{
+ "_note": "Reservoir overrides. Any key you delete falls back to the default.",
+ "flow_dir": 1,
+ "_flow_dir": "1 = chainage 0 is inflow end, last chainage (narrow ~474 m, dam-wall side) is outlet",
+ "manning_n": 0.035,
+ "dwf_m3s_per_km": 0.0,
+ "_dwf": "No urban sewage inflow into a reservoir; default 0.12 m3/s/km would add ~2.4 m3/s of fake inflow",
+ "area_km2_per_km": 1.0,
+ "_area": "local catchment per km of shoreline - ASSUMED, replace with surveyed value"
+}

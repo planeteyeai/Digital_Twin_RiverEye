@@ -1,0 +1,52 @@
+[
+ {
+  "name": "B-1",
+  "chainage_m": 3900.9,
+  "chainage_km": 3.901,
+  "lon": 73.8505835,
+  "lat": 19.3239899,
+  "type": "bridge",
+  "source": "auto",
+  "snap_distance_m": 0.0
+ },
+ {
+  "name": "B-2",
+  "chainage_m": 7629.3,
+  "chainage_km": 7.629,
+  "lon": 73.8300723,
+  "lat": 19.3484037,
+  "type": "bridge",
+  "source": "auto",
+  "snap_distance_m": 0.0
+ },
+ {
+  "name": "B-3",
+  "chainage_m": 9840.4,
+  "chainage_km": 9.84,
+  "lon": 73.8170512,
+  "lat": 19.3373835,
+  "type": "bridge",
+  "source": "auto",
+  "snap_distance_m": 0.0
+ },
+ {
+  "name": "B-4",
+  "chainage_m": 12250.7,
+  "chainage_km": 12.251,
+  "lon": 73.8360967,
+  "lat": 19.3273598,
+  "type": "bridge",
+  "source": "auto",
+  "snap_distance_m": 0.0
+ },
+ {
+  "name": "B-5",
+  "chainage_m": 15868.2,
+  "chainage_km": 15.868,
+  "lon": 73.8448942,
+  "lat": 19.3030171,
+  "type": "bridge",
+  "source": "auto",
+  "snap_distance_m": 0.0
+ }
+]
