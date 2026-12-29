@@ -408,7 +408,7 @@
 <div class="bar"><b>Year</b> <span id="pj-years"></span></div>
 <div class="bar"><b>Month</b> <span id="pj-months"></span></div>
 <div class="bar"><button id="pj-prev">◀</button><input type="date" id="pj-date"><button id="pj-next">▶</button><input type="range" id="pj-slider" min="0">
-<span><i class="dot" style="background:#1668dc"></i>water <i class="dot" style="background:#f5c400"></i>no water <i class="dot" style="background:#999"></i>no data</span></div>
+<span><i class="dot" style="background:#1668dc"></i>water <i class="dot" style="background:#f5c400"></i>no water <i class="dot" style="background:#999"></i>no data · Inside dam water: always blue. Other streams: blue only when rain is enough to run off (55 mm on dry ground, 27 mm normal, 14 mm wet, or 15 mm in one hour).</span></div>
 <div class="bar"><span id="pj-summary"></span><button id="pj-csvM">CSV: this month, all streams</button><button id="pj-csvY">CSV: this year, all streams</button><button id="pj-csvS">CSV: 2021–today, selected stream</button><button id="pj-csvC">CSV: 2021–today, all data cells</button><button id="pj-reload">Fetch again</button></div>
 <div class="bar"><label><b>Stream</b> <select id="pj-pick" style="min-width:260px"></select></label><button id="pj-sprev">◀ Previous stream</button><button id="pj-snext">Next stream ▶</button><label><input type="checkbox" id="pj-grid"> show data grid cells</label><span id="pj-now"></span></div>
 <main><div id="pj-map" style="grid-column:1/-1"></div>
@@ -458,16 +458,26 @@ const halo=L.polyline([],{color:'#fff',weight:15,opacity:.9,interactive:false}).
 const gridLayer=L.layerGroup(cells.map(c=>L.rectangle([[c.a*RES,c.b*RES],[(c.a+1)*RES,(c.b+1)*RES]],{color:'#c0392b',weight:1,fill:false,interactive:false}).bindTooltip(c.id,{permanent:true,direction:'center'})));
 $('grid').onchange=e=>e.target.checked?gridLayer.addTo(map):gridLayer.remove();
 function fmt(v,d){return v==null?'–':v.toFixed(d)}
-const MIN_Q=0.10;
-const byFlow=q=>q==null?['no data','#999']:q>=MIN_Q?['water','#1668dc']:['no water','#f5c400'];
-const ALWAYS=['R01','R03','R04'];
-const state=(s,d)=>s.wm>0||ALWAYS.includes(s.id)?['water','#1668dc']:byFlow(s.cell.q[d]);
+// Water rule. Inside the dam water body: always water. Outside it (hill streams, normally dry): SCS curve-number rainfall-runoff, per day.
+// Assumed, not calibrated: CN 75 (hilly farm / scrub land). Flow starts when runoff reaches about 1 mm, which needs this much rain in the day:
+//   dry ground 55 mm, normal 27 mm, wet 14 mm. Ground wetness = rain of the previous 5 days (June-Oct: dry < 36 mm, wet > 53 mm; other months: < 13, > 28).
+//   A burst of 15 mm or more in one hour also starts flow (rain faster than the soil can absorb).
+const NEED=[55,27,14], GROUND=['dry','normal','wet'], BURST=15;
+function runoff(c,d){const P=c.r[d];if(P==null)return null;
+ let A=0;for(let k=1;k<=5;k++)A+=c.r[new Date(Date.parse(d)-k*864e5).toISOString().slice(0,10)]||0;
+ const m=+d.slice(5,7),grow=m>=6&&m<=10,g=A<(grow?36:13)?0:A>(grow?53:28)?2:1,peak=(c.h&&c.h[d])??null;
+ return {P,A,g,need:NEED[g],peak,burst:peak!=null&&peak>=BURST,wet:P>=NEED[g]||(peak!=null&&peak>=BURST)};}
+const why=(c,d)=>{const f=runoff(c,d);if(!f)return 'no rain data';
+ return `rain ${f.P.toFixed(1)} mm${f.peak==null?'':', peak '+f.peak.toFixed(1)+' mm/h'}; ${GROUND[f.g]} ground (previous 5 days ${f.A.toFixed(1)} mm) needs ${f.need} mm or a ${BURST} mm/h burst`;};
+const byRain=(c,d)=>{const f=runoff(c,d);return !f?['no data','#999']:f.wet?['water','#1668dc']:['no water','#f5c400'];};
+const lineColour=(s,d)=>s.wm>=s.len?'#1668dc':byRain(s.cell,d)[1];   // the part inside the water is drawn blue on top
+const state=(s,d)=>s.wm>0?['water','#1668dc']:byRain(s.cell,d);
 const badge=(s,d)=>{const[t,c]=state(s,d);return `<i class="dot" style="background:${c}"></i>${t}`};
 const count=(d,list=D.streams)=>list.filter(s=>state(s,d)[0]==='water').length;
 const wetCount=D.streams.filter(s=>s.wm>0).length;
 const ALL={id:'ALL',name:'All streams',cell:{id:'all',n:D.streams.length,q:{},r:{}}};
 function average(){for(const k of['q','r'])for(const d of dates){const v=cells.map(c=>c[k][d]).filter(x=>x!=null);ALL.cell[k][d]=v.length?v.reduce((a,b)=>a+b,0)/v.length:null;}}
-const waterText=s=>s===ALL?`${count(date)} of ${D.streams.length} streams with water`:badge(s,date)+(ALWAYS.includes(s.id)?' (flows continuously, as you specified)':s.wm>0?` (inside water area for ${s.wm} of ${s.len} m)`:'');
+const waterText=s=>s===ALL?`${count(date)} of ${D.streams.length} streams with water`:badge(s,date)+(s.wm>0?` (inside dam water for ${s.wm} of ${s.len} m: always water there${s.wm<s.len?'; rest '+(runoff(s.cell,date)?.wet?'flowing':'dry')+': '+why(s.cell,date):''})`:` (${why(s.cell,date)})`);
 const month=()=>date.slice(0,7), monthDates=()=>dates.filter(d=>d.startsWith(month()));
 const year=()=>date.slice(0,4), yearDates=(y=year())=>dates.filter(d=>d.startsWith(y));
 const ready=y=>yrs[y]&&yrs[y].status==='ok';
@@ -478,7 +488,7 @@ function render(){
  $('years').innerHTML='';for(const y of YEARS){const b=document.createElement('button');b.textContent=y;if(y===year())b.className='on';b.onclick=()=>{let d=y+date.slice(4);if(d.endsWith('02-29'))d=y+'-02-28';setDate(d)};$('years').append(b,' ');}
  $('months').innerHTML='';for(let i=1;i<=12;i++){const m=year()+'-'+String(i).padStart(2,'0'),b=document.createElement('button');b.textContent=new Date(Date.UTC(2021,i-1,15)).toLocaleString('en',{month:'short',timeZone:'UTC'});if(m===month())b.className='on';b.disabled=m+'-01'>END;b.onclick=()=>setDate(m+'-01');$('months').append(b,' ');}
  sel=sel||ALL;average();
- for(const s of D.streams){const w=s===sel?7:2.5;s.layer.setStyle({weight:w,color:ALWAYS.includes(s.id)?'#1668dc':byFlow(s.cell.q[date])[1]});s.wet&&s.wet.setStyle({weight:w});}
+ for(const s of D.streams){const w=s===sel?7:2.5;s.layer.setStyle({weight:w,color:lineColour(s,date)});s.wet&&s.wet.setStyle({weight:w});}
  if(sel===ALL)halo.remove();else{halo.setLatLngs(sel.g);halo.addTo(map);halo.bringToFront();sel.layer.bringToFront();sel.wet&&sel.wet.bringToFront();halo.setTooltipContent(sel.id);halo.openTooltip(sel.mid);}
  $('pick').value=sel.id;$('now').innerHTML=`${date}: rainfall <b>${fmt(sel.cell.r[date],1)}</b> mm · discharge <b>${fmt(sel.cell.q[date],2)}</b> m³/s${sel===ALL?' (average of '+cells.length+' data cells)':''} · ${waterText(sel)}`;
  const wet=count(date),none=D.streams.filter(s=>state(s,date)[0]==='no data').length;$('summary').textContent=`${date}: ${wet} streams with water (${wetCount} in the water area), ${D.streams.length-wet-none} without, ${none} no data`;
@@ -554,7 +564,7 @@ $('prev').onclick=()=>setDate(dates[Math.max(0,dates.indexOf(date)-1)]);$('next'
 function download(rows,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',rows.join('\n')],{type:'text/csv'}));a.download=name;a.click();}
 const q=t=>'"'+String(t).replace(/"/g,'""')+'"';
 const HEAD='stream_id,stream_name,date,rainfall_mm_per_day,discharge_m3_per_s,rainfall_data_type,discharge_data_type,water_status,water_status_basis,data_cell,streams_sharing_cell,midpoint_lat,midpoint_lon';
-function streamRows(s,ds,rows){const c=s.cell;for(const d of ds)rows.push([s.id,q(s.name),d,c.r[d]??'',c.q[d]??'',rType(c,d),qType(c,d),s===ALL?count(d)+' streams with water':state(s,d)[0],s===ALL?'average of data cells':ALWAYS.includes(s.id)?'continuous flow (user specified)':s.wm>0?'inside water layer':'discharge >= '+MIN_Q,c.id,c.n,s===ALL?'':s.mid[0].toFixed(6),s===ALL?'':s.mid[1].toFixed(6)].join(','));}
+function streamRows(s,ds,rows){const c=s.cell;for(const d of ds)rows.push([s.id,q(s.name),d,c.r[d]??'',c.q[d]??'',rType(c,d),qType(c,d),s===ALL?count(d)+' streams with water':state(s,d)[0],s===ALL?'average of data cells':s.wm>0?'inside dam water (always)':'rainfall-runoff threshold',c.id,c.n,s===ALL?'':s.mid[0].toFixed(6),s===ALL?'':s.mid[1].toFixed(6)].join(','));}
 function need(y){if(ready(y))return true;alert('Data for '+y+' has not loaded yet.');return false}
 $('csvM').onclick=()=>{if(!need(year()))return;const rows=[HEAD];for(const s of D.streams)streamRows(s,monthDates(),rows);download(rows,`pimpalgaon_joge_${month()}.csv`)};
 $('csvY').onclick=()=>{if(!need(year()))return;const rows=[HEAD];for(const s of D.streams)streamRows(s,yearDates(),rows);download(rows,`pimpalgaon_joge_${year()}.csv`)};
@@ -564,8 +574,8 @@ $('csvC').onclick=async()=>{if(!await allYears())return;const rows=['data_cell,s
  for(const c of cells){const ids=q(D.streams.filter(s=>s.cell===c).map(s=>s.id).join(' '));dates.forEach((d,i)=>rows.push([c.id,i?'':ids,d,c.r[d]??'',c.q[d]??'',rType(c,d),qType(c,d)].join(',')));}
  download(rows,`data_cells_${START}_to_${END}.csv`)};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function get(base,variable,y,extra){
- const u=`${base}?latitude=${cells.map(c=>c.lat)}&longitude=${cells.map(c=>c.lon)}&daily=${variable}&start_date=${y}-01-01&end_date=${y===END.slice(0,4)?END:y+'-12-31'}${extra}`;
+async function get(base,variable,y,extra,from){
+ const u=`${base}?latitude=${cells.map(c=>c.lat)}&longitude=${cells.map(c=>c.lon)}&daily=${variable}&start_date=${from||y+'-01-01'}&end_date=${y===END.slice(0,4)?END:y+'-12-31'}${extra}`;
  for(let attempt=0;;attempt++){
   const res=await fetch(u),j=await res.json().catch(()=>({}));
   if(res.ok&&!j.error){const a=Array.isArray(j)?j:[j];if(a.length!==cells.length)throw new Error('Unexpected number of locations returned');return a;}
@@ -574,18 +584,19 @@ async function get(base,variable,y,extra){
   throw new Error(`${new URL(base).host}: ${why}`);}}
 function put(y,res,variable,key){res.forEach((x,i)=>x.daily.time.forEach((d,k)=>cells[i][key][d]=x.daily[variable][k]));return res.map(x=>`${(+x.latitude).toFixed(3)}, ${(+x.longitude).toFixed(3)}`);}
 async function load(y,force){
- const CK='pjd-y'+y,end=y===END.slice(0,4)?END:y+'-12-31',yd=yearDates(y);
- try{const s=JSON.parse(localStorage.getItem(CK));if(!force&&s&&s.end===end&&s.cells.length===cells.length){s.cells.forEach((x,i)=>yd.forEach((d,k)=>{cells[i].q[d]=x.q[k];cells[i].r[d]=x.r[k]}));yrs[y]={status:'ok',qAt:s.qAt,rAt:s.rAt};$('status').textContent=`${y}: loaded copy fetched ${s.at}.`;render();return}}catch(e){}
+ const CK='pjd2-y'+y,pre=[5,4,3,2,1].map(k=>new Date(Date.parse(y+'-01-01')-k*864e5).toISOString().slice(0,10)),end=y===END.slice(0,4)?END:y+'-12-31',yd=yearDates(y);
+ try{const s=JSON.parse(localStorage.getItem(CK));if(!force&&s&&s.end===end&&s.cells.length===cells.length){s.cells.forEach((x,i)=>{const c=cells[i];c.h=c.h||{};yd.forEach((d,k)=>{c.q[d]=x.q[k];c.r[d]=x.r[k];c.h[d]=x.h[k]});pre.forEach((d,k)=>{if(x.pre[k]!=null)c.r[d]=x.pre[k]});});yrs[y]={status:'ok',qAt:s.qAt,rAt:s.rAt};$('status').textContent=`${y}: loaded copy fetched ${s.at}.`;render();return}}catch(e){}
  $('status').textContent=`Fetching ${y} from Open-Meteo…`;
  const rainUrl=y<'2026'?'https://archive-api.open-meteo.com/v1/archive':'https://historical-forecast-api.open-meteo.com/v1/forecast';
- const jobs=await Promise.allSettled([get('https://flood-api.open-meteo.com/v1/flood','river_discharge',y,''),get(rainUrl,'precipitation_sum',y,'&timezone=Asia%2FKolkata')]);
+ const jobs=await Promise.allSettled([get('https://flood-api.open-meteo.com/v1/flood','river_discharge',y,''),get(rainUrl,'precipitation_sum',y,'&timezone=Asia%2FKolkata&hourly=precipitation',`${y-1}-12-27`)]);
  const errs=[],info={qAt:[],rAt:[]};
  if(jobs[0].status==='fulfilled')info.qAt=put(y,jobs[0].value,'river_discharge','q');else errs.push('Discharge failed ('+jobs[0].reason.message+')');
- if(jobs[1].status==='fulfilled')info.rAt=put(y,jobs[1].value,'precipitation_sum','r');else errs.push('Rainfall failed ('+jobs[1].reason.message+')');
+ if(jobs[1].status==='fulfilled'){info.rAt=put(y,jobs[1].value,'precipitation_sum','r');
+  jobs[1].value.forEach((x,i)=>x.hourly&&x.hourly.time.forEach((t,k)=>{const d=t.slice(0,10),v=x.hourly.precipitation[k],h=cells[i].h||(cells[i].h={});if(v!=null)h[d]=Math.max(h[d]??0,v);}));}else errs.push('Rainfall failed ('+jobs[1].reason.message+')');
  const at=new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST';
  yrs[y]={status:errs.length?'failed':'ok',...info};
  if(errs.length)$('status').textContent=`${y}: ${errs.join('. ')}. Check the internet connection, wait a few minutes, then press “Fetch again”.`;
- else{$('status').textContent=`${y}: fetched ${at}.`;try{localStorage.setItem(CK,JSON.stringify({end,at,...info,cells:cells.map(c=>({q:yd.map(d=>c.q[d]),r:yd.map(d=>c.r[d])}))}))}catch(e){}}
+ else{$('status').textContent=`${y}: fetched ${at}.`;try{localStorage.setItem(CK,JSON.stringify({end,at,...info,cells:cells.map(c=>({q:yd.map(d=>c.q[d]),r:yd.map(d=>c.r[d]),h:yd.map(d=>(c.h||{})[d]??null),pre:pre.map(d=>c.r[d]??null)}))}))}catch(e){}}
  render();}
 let queue=Promise.resolve();
 function ensure(y,force){if(!force&&yrs[y])return yrs[y].job||queue;const e=yrs[y]={status:'loading'};e.job=queue=queue.then(()=>load(y,force)).catch(err=>{yrs[y]={status:'failed'};$('status').textContent=y+': '+err.message});return e.job;}
